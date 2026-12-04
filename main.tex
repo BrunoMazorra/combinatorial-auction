@@ -1078,13 +1078,16 @@ P'_i(\hat\theta)=\frac{\mathbf{1}\{S_i\subseteq\widetilde M\}}{q(S_i)}\,P^0_i(q\
 
 \begin{proposition}
 \label{prop:thinning}
-Let \(\mathcal M_0\) be an exact mechanism that is ex-post feasible,
-universally truthful, ex-post individually rational, and satisfies
-NPT, and let \(\mathcal M'\) be its physical thinning by
-\(\widetilde M\). Then \(\mathcal M'\) preserves all five
-properties; furthermore, if \(\mathcal M_0\) satisfies the cover
-inequality~\eqref{eq:cover-general}, then so does \(\mathcal M'\)
-(and hence \(\mathcal M'\) is false-name-proof in expectation).
+Let \(\mathcal M_0\) be an exact, ex-post feasible mechanism
+satisfying NPT, and let \(\mathcal M'\) be its physical thinning.
+Then \(\mathcal M'\) is exact, ex-post feasible, and satisfies NPT.
+Furthermore:
+\begin{enumerate}
+\item[(a)] If \(\mathcal M_0\) is false-name-proof in expectation,
+then so is \(\mathcal M'\).
+\item[(b)] If \(\mathcal M_0\) is universally truthful and ex-post
+individually rational, then so is \(\mathcal M'\).
+\end{enumerate}
 Moreover, for every type profile \(\theta\),
 \[
 \E\bigl[\SW_{\mathcal M'}(\theta)\bigr]
@@ -1098,83 +1101,74 @@ and \(P'_i(\hat\theta)\ge0\) with \(P'_i(\hat\theta)=0\) whenever
 \(X'_i(\hat\theta)=\varnothing\), the thinning \(\mathcal M'\) is
 exact, ex-post feasible, and satisfies NPT.
 
-\emph{Realized critical prices, universal truthfulness, and ex-post IR.}
-Let \(c^0_{i,E}(R)\) denote the realized critical price of
-\(\mathcal M_0\). Fix a realization of \((\mathcal M_0,\widetilde M)\),
-an identity \(i\), an external profile \(E\), and a report \((R,b)\).
-In \(\mathcal M'\), bidder \(i\) is never served if
-\(R\not\subseteq\widetilde M\); if \(R\subseteq\widetilde M\), it is
-served with \(R\) whenever \(q(R)b>c^0_{i,qE}(R)\) (paying
-\(c^0_{i,qE}(R)/q(R)\)), is not served whenever
-\(q(R)b<c^0_{i,qE}(R)\), and at equality either is not served or is
-served at payment \(c^0_{i,qE}(R)/q(R)=b\). Thus \(\mathcal M'\) is a
-critical-price mechanism with realized critical price
-\begin{equation}\label{eq:thin-crit}
+\emph{Expected allocations, payments, and welfare.}
+Write \(x_i^0,\pi_i^0,U_i^0\) for service probabilities, expected
+payments, and truthful utilities under \(\mathcal M_0\), and use
+primes for \(\mathcal M'\). Independence of \(\widetilde M\) and
+\(\mathcal M_0\) gives, for every report profile \(\hat\theta\),
+\[
+x'_i(\hat\theta)=q(S_i)x_i^0(q\hat\theta),
+\qquad
+\pi'_i(\hat\theta)=\pi_i^0(q\hat\theta).
+\]
+The welfare identity follows immediately:
+\[
+\E\bigl[\SW_{\mathcal M'}(\theta)\bigr]
+=\sum_{i\in N} v_i x'_i(\theta)
+=\sum_{i\in N} q(S_i)v_i x_i^0(q\theta)
+=\E\bigl[\SW_{\mathcal M_0}(q\theta)\bigr].
+\]
+
+\emph{False-name-proofness in expectation.}
+Assume \(\mathcal M_0\) is false-name-proof in expectation. Fix a
+bidder \(i\) with true type \((S,v)\), an external profile \(E\),
+and a finite Sybil family \(\hat\theta_A\). The preceding identities
+give
+\[
+U'_i((S,v),E)=U_i^0((S,q(S)v),qE).
+\]
+Let \(p_A^0\) be the probability that the Sybils cover \(S\) under
+\(\mathcal M_0\) on \((q\hat\theta_A,qE)\), and let \(p'_A\) be
+the corresponding probability under \(\mathcal M'\) on
+\((\hat\theta_A,E)\). Exactness implies
+\(X'_j\subseteq X_j^0\cap\widetilde M\), so covering \(S\) after
+thinning requires both covering it in the base mechanism and
+\(S\subseteq\widetilde M\). By independence,
+\[
+p'_A\le q(S)p_A^0.
+\]
+Expected payments are unchanged, so
+\begin{align*}
+v p'_A-\sum_{j\in A}\pi'_j(\hat\theta_A,E)
+&\le q(S)v p_A^0-\sum_{j\in A}\pi_j^0(q\hat\theta_A,qE)\\
+&\le U_i^0((S,q(S)v),qE)
+=U'_i((S,v),E),
+\end{align*}
+where the second inequality is false-name-proofness of
+\(\mathcal M_0\) at the scaled true type \((S,q(S)v)\).
+
+\emph{Universal truthfulness and ex-post IR.}
+For part~(b), assume \(\mathcal M_0\) is universally truthful and
+ex-post individually rational. Fix a realization of
+\((\mathcal M_0,\widetilde M)\), and let \(c^0_{i,E}(R)\) denote
+the base mechanism's realized critical price. A report \((R,b)\)
+can be served after thinning only if \(R\subseteq\widetilde M\),
+in which case it faces the base threshold in its scaled bid
+\(q(R)b\). Its realized critical price is therefore
+\[
 c'_{i,E}(R)=
 \begin{cases}
 c^0_{i,qE}(R)/q(R) & \text{if } R\subseteq\widetilde M,\\
 +\infty & \text{otherwise.}
 \end{cases}
-\end{equation}
-Because every realization of \(\mathcal M_0\) is exact, DSIC, IR,
-and NPT, \(c^0_{i,qE}(R)\) is nonnegative, independent of \(b\), and
-nondecreasing in \(R\) \citep{lehmann2002truth,mualem2008truthful};
-meanwhile, \(q(R)=\Pr[R\subseteq\widetilde M]\) is positive and
-nonincreasing in \(R\), and \(S\subseteq R\subseteq\widetilde M\)
-implies \(S\subseteq\widetilde M\). Hence \(c'_{i,E}(R)\) is
-independent of \(b\) and nondecreasing in \(R\). Every realization of
-\(\mathcal M'\) is therefore DSIC and ex-post IR
-\citep[Theorem~4]{lehmann2002truth}, so \(\mathcal M'\) is universally
-truthful and ex-post IR.
-
-\emph{Cover inequality and false-name-proofness.}
-Assume \(\mathcal M_0\) satisfies~\eqref{eq:cover-general}. Fix a
-bidder \(i\), target \(S\subseteq M\), external profile \(E\), and
-finite Sybil family \(\hat\theta_A=((S_j,b_j))_{j\in A}\). Let
-\(D_0\subseteq A\) and \(D'\subseteq A\) be the random sets of Sybils
-served by \(\mathcal M_0\) on \((q\hat\theta_A,qE)\) and by
-\(\mathcal M'\) on \((\hat\theta_A,E)\), respectively, and write
-\(c^0_j:=c^0_{j,\,qE\cup q\hat\theta_{A\setminus\{j\}}}(S_j)\) and
-\(c'_j:=c'_{j,\,E\cup\hat\theta_{A\setminus\{j\}}}(S_j)\). By
-Definition~\ref{def:thinning}, \(j\in D'\) if and only if
-\(j\in D_0\) and \(S_j\subseteq\widetilde M\), in which case
-\(c'_j=c^0_j/q(S_j)\) by~\eqref{eq:thin-crit}. Independence of
-\(\widetilde M\) and \(\mathcal M_0\) therefore gives
-\[
-\E\Bigl[\,\sum_{j\in D'}c'_j\Bigr]
-=\E\Bigl[\,\sum_{j\in D_0}\frac{\mathbf{1}\{S_j\subseteq\widetilde M\}}{q(S_j)}\,c^0_j\Bigr]
-=\E\Bigl[\,\sum_{j\in D_0}c^0_j\Bigr].
 \]
-For the right-hand side of~\eqref{eq:cover-general}, because
-\(X'_j(\hat\theta_A,E)\subseteq X^0_j(q\hat\theta_A,qE)\cap\widetilde M\)
-for every \(j\in A\), covering \(S\) in \(\mathcal M'\) requires both
-\(S\subseteq\bigcup_{j\in A}X^0_j(q\hat\theta_A,qE)\) and
-\(S\subseteq\widetilde M\). Applying~\eqref{eq:thin-crit} pointwise
-(with \(0\cdot(+\infty)=0\)) and taking expectations by independence
-of \(\widetilde M\) and \(\mathcal M_0\) gives
-\begin{align*}
-\E\Bigl[\mathbf{1}\Bigl\{S\subseteq\bigcup_{j\in A}X'_j(\hat\theta_A,E)\Bigr\}\,c'_{i,E}(S)\Bigr]
-&\le \E\Bigl[\mathbf{1}\Bigl\{S\subseteq\bigcup_{j\in A}X^0_j(q\hat\theta_A,qE)\Bigr\}\,
-\frac{\mathbf{1}\{S\subseteq\widetilde M\}}{q(S)}\,c^0_{i,qE}(S)\Bigr] \\
-&= \E\Bigl[\mathbf{1}\Bigl\{S\subseteq\bigcup_{j\in A}X^0_j(q\hat\theta_A,qE)\Bigr\}\,c^0_{i,qE}(S)\Bigr].
-\end{align*}
-Since \(\mathcal M_0\) satisfies~\eqref{eq:cover-general} on
-\((q\hat\theta_A,qE)\), combining the two displays shows that
-\(\mathcal M'\) satisfies~\eqref{eq:cover-general}, and is therefore
-false-name-proof in expectation by Proposition~\ref{prop:cover}(a).
-
-\emph{Expected welfare.}
-At any truthful profile \(\theta=((S_i,v_i))_{i\in N}\), bidder \(i\)
-receives \(S_i\) in \(\mathcal M'\) if and only if
-\(X^0_i(q\theta)=S_i\) and \(S_i\subseteq\widetilde M\). By
-independence of \(\widetilde M\) and \(\mathcal M_0\),
-\begin{align*}
-\E\bigl[\SW_{\mathcal M'}(\theta)\bigr]
-&=\sum_{i\in N}v_i\,\Pr[S_i\subseteq\widetilde M]\,\Pr\bigl[X^0_i(q\theta)=S_i\bigr] \\
-&=\sum_{i\in N}\bigl(q(S_i)v_i\bigr)\Pr\bigl[X^0_i(q\theta)=S_i\bigr]
-=\E\bigl[\SW_{\mathcal M_0}(q\theta)\bigr].
-\qedhere
-\end{align*}
+The base price is nonnegative, independent of \(b\), and
+nondecreasing in \(R\) \citep{lehmann2002truth,mualem2008truthful}.
+Since \(q(R)\) is positive and nonincreasing in \(R\), and the
+surviving targets are closed under taking subsets, the same
+properties hold for \(c'_{i,E}(R)\). Winners pay this threshold,
+so each realization is DSIC and ex-post IR
+\citep[Theorem~4]{lehmann2002truth}.
 \end{proof}
 
 \begin{corollary}\label{cor:mixture}
@@ -1193,9 +1187,9 @@ and makes no positive transfers. In particular, this holds for
 By Lemma~\ref{lem:threshold} and Proposition~\ref{prop:reserve},
 \(\mathcal A^{\mu}\) is exact, ex-post feasible, universally
 truthful, ex-post individually rational, makes no positive transfers,
-and satisfies the cover inequality~\eqref{eq:cover-general}. By
+and is false-name-proof in expectation. By
 Proposition~\ref{prop:thinning}, each thinned scale mechanism
-inherits these properties and is false-name-proof in expectation.
+inherits these properties.
 Ex-post properties hold for every drawn scale, and averaging expected
 utilities over an independent scale draw preserves
 false-name-proofness in expectation.
