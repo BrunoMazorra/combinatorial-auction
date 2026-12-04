@@ -33,7 +33,7 @@
 \title{On false-name proof combinatorial auctions}
 
 % Anonymized submission.
-\author{Bruno Mazorra}
+\author{}
 
 % Abstract. Note that this must come before \maketitle.
 \begin{abstract}
@@ -92,16 +92,38 @@ profile $\theta$, bidder $i$'s expected utility is
 $U_i(\theta)=\mathbb{E}[u_i(\theta_i;\theta)]
 =v_i x_i(\theta)-\pi_i(\theta)$.
 
-We require \emph{individual rationality} (IR) in expectation,
-meaning $U_i(\theta)\ge0$ for every bidder and type profile, and
-\emph{no positive transfers} (NPT), meaning
-$P_i(\hat\theta)\ge0$ almost surely for every report profile.
-The expectation in IR is only over the mechanism's randomness,
-with all other reports fixed, not over other bidders' types.
-Thus $0\le\pi_i(\hat\theta)\le b_i x_i(\hat\theta)$.
-For deterministic mechanisms, this is ex-post IR. For randomized
-mechanisms, \emph{ex-post IR} additionally requires truthful
-realized utility to be nonnegative almost surely.
+We now define the main desiderata for mechanisms studied in this paper.
+A mechanism satisfies \emph{no positive transfers} (NPT) if
+$P_i(\hat\theta)\ge0$ almost surely for every report profile $\hat\theta$.
+It is \emph{ex-post individually rational} (ex-post IR) if truthful
+reporting yields nonnegative realized utility almost surely, that is,
+$u_i(\theta_i;\theta)\ge0$ almost surely for every bidder $i$ and type
+profile $\theta$; it is \emph{individually rational (IR) in expectation}
+if $U_i(\theta)\ge0$ for every bidder $i$ and type profile $\theta$.
+Under IR in expectation and NPT, we have
+$0\le\pi_i(\hat\theta)\le b_i x_i(\hat\theta)$ for every report profile.
+For deterministic mechanisms, ex-post IR and IR in expectation coincide.
+(All mechanisms analyzed in Sections~\ref{sec:deterministic}
+and~\ref{sec:randomized} satisfy ex-post IR.)
+
+\subsection{Anonymity and symmetry across goods}
+
+In open environments where bidder identities carry no intrinsic
+privilege, mechanisms should treat identities symmetrically; this sets
+the conceptual basis for analyzing identity creation (false-name
+bidding) below. A mechanism is \emph{anonymous in utilities} if
+relabelling bidders leaves their truthful expected utilities unchanged.
+For a bijection $\tau:N\to N'$, define $(\tau\theta)_{\tau(i)}=\theta_i$.
+Anonymity requires $U_{\tau(i)}(\tau\theta)=U_i(\theta)$ for every
+profile, bidder, and bijection. This definition applies to deterministic
+and randomized mechanisms alike, and permits identity-based tie-breaking
+when it leaves utilities unchanged.
+
+Separately, a mechanism is \emph{symmetric across goods} if
+$U_i(\sigma\theta)=U_i(\theta)$ for every bidder, profile, and
+permutation $\sigma$ of $M$. Here $\sigma\theta$ replaces each
+type $(S_j,v_j)$ by $(\sigma(S_j),v_j)$, so utilities on the
+left are evaluated using the relabelled targets.
 
 \subsection{Truthfulness and false-name-proofness}
 
@@ -125,12 +147,13 @@ is, if it is a distribution over DSIC mechanisms
 \citep{dobzinski2006truthful}.
 
 \emph{False-name-proofness} (FNP) \citep{yokoo2004effect} allows a
-physical bidder to
-replace its truthful report with any finite family of reports
-$\hat\theta_A=(\hat\theta_j)_{j\in A}$ under distinct identities
-$A$, its \emph{aliases}, not appearing in
-$E$. The bidder values the union of their allocations and pays
-the sum of their payments. We require
+physical bidder to replace its truthful report with any finite family
+of reports $\hat\theta_A=(\hat\theta_j)_{j\in A}$ under distinct
+identities $A$, its \emph{Sybils} (also called \emph{false-name
+identities}), not appearing in $E$. The bidder values the union of
+their allocations and pays the sum of their payments. A mechanism is
+\emph{false-name-proof} (\emph{in expectation} for randomized
+mechanisms) if
 \[
 U_i(\theta_i,E)
 \ge
@@ -139,40 +162,27 @@ U_i(\theta_i,E)
 \right]
 -\sum_{j\in A}\pi_j(\hat\theta_A,E)
 \]
-for every true type, external profile, and finite report family.
-For randomized mechanisms, this is \emph{FNP in expectation};
-for deterministic mechanisms, the expectation disappears.
+for every true type, external profile, and finite report family
+(for deterministic mechanisms, the expectation disappears).
 The family may include the original identity, and different
 identities may submit identical reports. Creating identities
 is costless, and there is no bound on their number. We allow
 $A=\varnothing$, representing nonparticipation, with empty unions
-and sums interpreted as $\varnothing$ and zero. All submitted
-identities remain in the profile and all assessed payments must
-be paid: we consider ordinary FNP, without withdrawal. Taking
-$|A|=1$ recovers truthfulness.
+and sums interpreted as $\varnothing$ and zero. All submitted identities remain in the profile and all assessed
+payments must be paid (we do not allow bid withdrawal). Observe
+that restricting to $|A|=1$ corresponds to single-identity
+misreporting, i.e., truthfulness, while $A=\varnothing$ yields
+$U_i(\theta_i,E)\ge0$, i.e., IR in expectation. Thus
+false-name-proofness is a strictly more general incentive property
+that implies both truthfulness and IR in expectation.
 
-\subsection{Anonymity, symmetry, and irrelevant goods}
-
-A mechanism is \emph{anonymous in utilities} if relabelling
-bidders leaves their truthful expected utilities unchanged.
-For a bijection $\tau:N\to N'$, define
-$(\tau\theta)_{\tau(i)}=\theta_i$. Anonymity requires
-$U_{\tau(i)}(\tau\theta)=U_i(\theta)$ for every profile, bidder,
-and bijection. This definition applies to deterministic and
-randomized mechanisms alike, and permits identity-based
-tie-breaking when it leaves utilities unchanged.
-
-Separately, a mechanism is \emph{symmetric across goods} if
-$U_i(\sigma\theta)=U_i(\theta)$ for every bidder, profile, and
-permutation $\sigma$ of $M$. Here $\sigma\theta$ replaces each
-type $(S_j,v_j)$ by $(\sigma(S_j),v_j)$, so utilities on the
-left are evaluated using the relabelled targets.
-
-For a deterministic truthful mechanism satisfying IR and NPT,
-service is monotone in the reported value, unserved reports pay
-zero, and served reports pay the critical price $c_{i,E}(S)$, the
-infimum of winning bids \citep{lehmann2002truth,mualem2008truthful}.
-Thus
+\paragraph{Critical prices.}
+By Myerson's lemma \citep{myerson1981optimal} (see also
+\citet{lehmann2002truth,mualem2008truthful}), for any deterministic
+truthful mechanism satisfying IR and NPT, service for a fixed target
+$S$ is monotone in the reported value, unserved reports pay zero, and
+served reports pay the critical price $c_{i,E}(S)$, the infimum of
+winning bids. Thus
 \[
 U_i((S,v),E)=\max\{0,v-c_{i,E}(S)\},
 \]
@@ -185,49 +195,50 @@ depending only on $S$ and the multiset of external reports, and
 symmetry across goods in utilities is equivalent to
 $c_{\sigma E}(\sigma(S))=c_E(S)$.
 
-For comparison with the deterministic benchmark of
-\cite[Definition~2]{iwasaki2010worst}, \emph{independence of
-irrelevant goods} (IIG) requires that, for sufficiently large
-values, a bidder winning the grand bundle continues to win the
-enlarged grand bundle when a new good is added only to its
-target, with all values and other targets unchanged.
-
 \subsection{The cover inequality}
 \label{sec:cover}
 
-False-name-proofness admits a concise characterization in terms of
-critical prices, which underpins both the deterministic upper
-bound in Section~\ref{sec:deterministic} and the randomized
-mechanism in Section~\ref{sec:randomized}. Let
-$\mathcal M$ be universally truthful, ex-post IR, and NPT. For
-every realization of its randomness, the mechanism is deterministic,
-DSIC, IR, and NPT, so a report $(S,b)$ of identity $i$ against an
-external profile $E$ is served if $b>c_{i,E}(S)$, is not served if
-$b<c_{i,E}(S)$, and pays $c_{i,E}(S)$ when served; the critical
-prices are now random variables.
+For deterministic truthful mechanisms satisfying IR and NPT,
+\citet{yokoo2003characterization} characterizes false-name-proofness
+via a \emph{no-super-additive-price-increase} condition (see also the
+sub-additivity condition of \citet{todo2009characterizing}): the
+critical price of a bundle must not exceed the total price paid by any
+family of Sybils that jointly acquires it. We next state this
+condition in the single-minded form used throughout---the \emph{cover
+inequality}---and extend its sufficiency to universally truthful
+randomized mechanisms, where the inequality need only hold in
+expectation.
+
+To work directly with critical prices, we restrict attention to
+mechanisms $\mathcal M$ that are universally truthful, ex-post IR,
+and NPT: because every realization of the mechanism's randomness is
+deterministic, DSIC, IR, and NPT, each realization admits a
+well-defined critical price $c_{i,E}(S)$ (now a random variable) such
+that a report $(S,b)$ of identity $i$ against an external profile $E$
+is served if $b>c_{i,E}(S)$, is not served if $b<c_{i,E}(S)$, and pays
+$c_{i,E}(S)$ when served.
 
 \begin{proposition}[Cover inequality]
 \label{prop:cover}
 Let $\mathcal M$ be universally truthful, ex-post IR, and NPT.
-Fix a bidder $i$ of type $(S,v)$, an external profile $E$, and a
-finite family $\hat\theta_A$ of alias reports $(S_j,b_j)$,
-$j\in A$. Let $D\subseteq A$ be the random set of aliases that
-are served.
-\begin{enumerate}
-\item[(a)] If
+For any bidder $i$, target $S\subseteq M$, external profile $E$, and
+finite family $\hat\theta_A$ of Sybil reports $(S_j,b_j)_{j\in A}$,
+let $D\subseteq A$ be the random set of Sybils that are served, and
+consider the inequality
 \begin{equation}\label{eq:cover-general}
 \mathbb{E}\Bigl[\,\sum_{j\in D}
 c_{j,E\cup\hat\theta_{A\setminus\{j\}}}(S_j)\Bigr]
 \ge
 \mathbb{E}\Bigl[\mathbf{1}\Bigl\{S\subseteq\bigcup_{j\in A}X_j(\hat\theta_A,E)\Bigr\}\,
-c_{i,E}(S)\Bigr],
+c_{i,E}(S)\Bigr].
 \end{equation}
-then the family $\hat\theta_A$ does not improve upon truthful
-reporting. In particular, a mechanism that
-satisfies~\eqref{eq:cover-general} for all such $i$, $S$, $E$,
-and $\hat\theta_A$ is false-name-proof in expectation.
-\item[(b)] If $\mathcal M$ is deterministic and
-false-name-proof, then~\eqref{eq:cover-general} holds: whenever
+\begin{enumerate}
+\item[(a)] If~\eqref{eq:cover-general} holds for all $i$, $S$, $E$,
+and $\hat\theta_A$, then $\mathcal M$ is false-name-proof in
+expectation.
+\item[(b)] Conversely, if $\mathcal M$ is deterministic and
+false-name-proof, then~\eqref{eq:cover-general} holds for all $i$,
+$S$, $E$, and $\hat\theta_A$: whenever
 $S\subseteq\bigcup_{j\in A}X_j(\hat\theta_A,E)$,
 \[
 c_{i,E}(S)\le\sum_{j\in D}
@@ -237,40 +248,32 @@ c_{j,E\cup\hat\theta_{A\setminus\{j\}}}(S_j).
 \end{proposition}
 
 \begin{proof}
-Served aliases pay their critical prices and the other aliases
-pay zero, so the realized utility of the family is $v$ times the
-indicator in~\eqref{eq:cover-general}, minus the sum on its
-left-hand side.
+\emph{(a)} Fix a bidder $i$ of type $\theta_i=(S,v)$, an external
+profile $E$, and a finite family $\hat\theta_A$ of Sybil reports.
+In every realization, served Sybils pay their critical prices and
+unserved Sybils pay zero, so applying~\eqref{eq:cover-general}
+gives
+\begin{align*}
+\mathbb{E}\Bigl[v\,\mathbf{1}\Bigl\{S\subseteq\bigcup_{j\in A}X_j(\hat\theta_A,E)\Bigr\}
+-\sum_{j\in D}c_{j,E\cup\hat\theta_{A\setminus\{j\}}}(S_j)\Bigr]
+&\le \mathbb{E}\Bigl[\mathbf{1}\Bigl\{S\subseteq\bigcup_{j\in A}X_j(\hat\theta_A,E)\Bigr\}
+\bigl(v-c_{i,E}(S)\bigr)\Bigr] \\
+&\le \mathbb{E}\bigl[\max\{0,v-c_{i,E}(S)\}\bigr]
+= U_i(\theta_i,E),
+\end{align*}
+where the second inequality holds pointwise because the indicator
+takes values in $\{0,1\}$, and the final equality holds by universal
+truthfulness.
 
-(a) By~\eqref{eq:cover-general}, the expected utility of the
-family is at most
-\[
-\mathbb{E}\Bigl[\mathbf{1}\Bigl\{S\subseteq\bigcup_{j\in A}X_j(\hat\theta_A,E)\Bigr\}\,
-(v-c_{i,E}(S))\Bigr]
-\le
-\mathbb{E}\bigl[\max\{0,v-c_{i,E}(S)\}\bigr]
-=U_i(\theta_i,E).
-\]
-
-(b) Suppose that $S\subseteq\bigcup_{j\in A}X_j(\hat\theta_A,E)$
-and that the sum is smaller than $c_{i,E}(S)$. A bidder whose
-value $v$ lies strictly between the two has truthful utility zero,
-whereas the family gives it $v$ minus the sum, which is positive.
+\emph{(b)} This is the single-minded form of the deterministic
+characterization in \citet{yokoo2003characterization} and
+\citet{todo2009characterizing}: if
+$S\subseteq\bigcup_{j\in A}X_j(\hat\theta_A,E)$ and
+$\sum_{j\in D}c_{j,E\cup\hat\theta_{A\setminus\{j\}}}(S_j)<c_{i,E}(S)$,
+any bidder with value $v$ strictly between the two obtains utility
+zero truthfully but strictly positive utility by submitting
+$\hat\theta_A$.
 \end{proof}
-
-For deterministic mechanisms, false-name-proofness is thus
-equivalent to the cover inequality: the price of a bundle is at
-most the total price paid by aliases that jointly acquire it.
-This is the single-minded form of the
-no-super-additive-price-increase condition by which
-\citet{yokoo2003characterization} characterizes false-name-proof
-protocols; see also the sub-additivity condition of
-\citet{todo2009characterizing}. Part~(a) states what
-randomization buys: the inequality need only hold on average.
-Section~\ref{sec:deterministic} shows that the pointwise
-inequality forces a linear loss of welfare, and
-Section~\ref{sec:randomized} constructs a mechanism that
-satisfies it in expectation only.
 
 \subsection{Worst-case welfare}
 
@@ -297,29 +300,42 @@ profile:
 \label{sec:deterministic}
 
 Throughout this section, the mechanism is deterministic, feasible,
-ex-post IR and NPT, DSIC, ordinary FNP, anonymous in utilities,
+ex-post IR and NPT, DSIC, FNP, anonymous in utilities,
 and symmetric across goods.  It is defined for every finite
 population and therefore admits a common bidder-anonymous
 critical-price menu $c_E(S)$ satisfying
 $c_{\sigma E}(\sigma(S))=c_E(S)$ (Section~\ref{sec:model}).  Thus
 bids strictly above $c_E(S)$ are served, bids strictly below it
 are not served, and a winner pays $c_E(S)$; behavior at equality
-is fixed by the tie rule.  We do not assume independence of
-irrelevant goods.
+is fixed by the tie rule.  Unlike \citet{iwasaki2010worst}, in the
+following we do not impose additional structural assumptions such as
+\emph{independence of irrelevant goods} (IIG)
+\citep[Definition~2]{iwasaki2010worst}, which requires that a bidder
+winning the grand bundle at a sufficiently large value continues to
+win the enlarged grand bundle when a new good is added only to its
+target.
 
-If $\rho(\mathcal M)>0$, every critical price is finite.  Indeed, if
-$c_E(S)=\infty$, then a bidder with target $S$ loses at every finite
-value $v$.  The mechanism's welfare is at most $\OPT(E)$, whereas the new
-optimum is at least $v$; sending $v\to\infty$ contradicts a positive ratio.
-We use this observation without further comment.
+\begin{lemma}
+\label{lem:finite-prices}
+If $\rho(\mathcal M)>0$, then $c_E(S)<\infty$ for every external
+profile $E$ and nonempty target $S\subseteq M$.
+\end{lemma}
+
+\begin{proof}
+If $c_E(S)=\infty$, then a bidder with target $S$ loses against $E$
+at every finite value $v>0$.  On the profile $((S,v),E)$, the
+mechanism's welfare is at most $\OPT(E)$, whereas the optimal welfare
+is at least $v$.  Sending $v\to\infty$ forces $\rho(\mathcal M)=0$,
+contradicting $\rho(\mathcal M)>0$.
+\end{proof}
 
 Under bidder anonymity, the cover inequality of
 Proposition~\ref{prop:cover}(b) states that for any external
 profile $E$, true target $S$, and finite false-name family
-$\hat\theta_A$ with winning aliases $D\subseteq A$, whenever
+$\hat\theta_A$ with winning Sybils $D\subseteq A$, whenever
 $S\subseteq\bigcup_{j\in A}X_j(\hat\theta_A,E)$ we have
 $c_E(S)\le\sum_{j\in D}c_{E\cup\hat\theta_{A\setminus\{j\}}}(S_j)$,
-with every losing alias remaining in the price context on the
+with every losing Sybil remaining in the price context on the
 right-hand side.
 
 For $h>0$, write $H_h=(M,h)$ for the grand-bundle report of value $h$.
@@ -329,7 +345,7 @@ Goods equivariance gives a common clean singleton price
   \qquad g\in M.
 \]
 
-\begin{lemma}[Clean prices have a near-flat pair]
+\begin{lemma}
 \label{lem:no-iig-flat}
 Assume $\rho(\mathcal M)>0$.  Then $0<t(h)<\infty$ for every $h>0$, and
 for every $\eps>0$ there exist $h<h'$ in $[1,2]$ such that
@@ -340,7 +356,7 @@ for every $\eps>0$ there exist $h<h'$ in $[1,2]$ such that
 \end{lemma}
 
 \begin{proof}
-Finiteness was established above.  If $t(h)=0$, then every singleton bid
+Finiteness follows from Lemma~\ref{lem:finite-prices}.  If $t(h)=0$, then every singleton bid
 $\delta>0$ strictly wins against $H_h$.  Feasibility forces the grand-bundle
 bidder to lose, so the welfare ratio on this two-bidder profile is at most
 $\delta/h$.  Letting $\delta\downarrow0$ contradicts positivity.
@@ -360,7 +376,7 @@ The next lemma is the replacement for IIG.  A collection of singleton bids
 below half the clean price can neither lower another singleton's price nor
 co-win with a higher singleton.
 
-\begin{lemma}[Half-price persistence]
+\begin{lemma}
 \label{lem:no-iig-half}
 Fix $h>0$ and a good $g$, write $t=t(h)$, and choose $\lambda<t/2$.  Let $L$
 be any family of distinct singleton reports, all of value $\lambda$, on goods
@@ -394,7 +410,7 @@ therefore gives
 \]
 Thus, against the smaller external profile $\{H_h\}\cup L'$, the two reports
 $(\{g\},y)$ and $(\{g'\},y)$ both strictly win and pay $\gamma$ each.  Treat
-them as two aliases of one bidder with true target $\{g\}$.  The cover
+them as two Sybils of one bidder with true target $\{g\}$.  The cover
 inequality and the induction hypothesis imply
 \[
   t
@@ -454,8 +470,9 @@ The grand-bundle report of value $h'$ therefore loses, so
 \end{equation}
 
 Singleton auxiliaries cannot lower this grand-bundle price.  Indeed, for any
-family $L$ of singleton reports, choose a grand-bundle bid above the finite
-threshold $c_{\{(\{1\},a)\}\cup L}(M)$.  The grand report wins and every
+family $L$ of singleton reports, choose a grand-bundle bid above
+$c_{\{(\{1\},a)\}\cup L}(M)$, which is finite by
+Lemma~\ref{lem:finite-prices}.  The grand report wins and every
 singleton in $L$ loses.  Applying Proposition~\ref{prop:cover}(b) to this principal
 and the losing auxiliaries, against external report $(\{1\},a)$, gives
 \begin{equation}
@@ -477,7 +494,7 @@ faces a price strictly above $h$ and loses.
 
 We next show that the high singleton must win.  Suppose instead that it loses
 and that a low singleton $(\{g\},\lambda)$ wins.  Let
-$L'=L\setminus\{(\{g\},\lambda)\}$.  Half-price persistence gives
+$L'=L\setminus\{(\{g\},\lambda)\}$.  Lemma~\ref{lem:no-iig-half} gives
 \[
   c_{\{H_h\}\cup L'}(\{g\})\ge t.
 \]
@@ -583,23 +600,23 @@ Two ideas ensure false-name-proofness in expectation:
 \begin{itemize}
 \item \emph{Random reserve (\(\mathcal A_\infty\)).} Plain greedy
 (\(\xi=0\)) fails false-name-proofness by \emph{mutual shielding}:
-against \((\{1,2\},1)\), two aliases \((\{1\},1+\eps)\) and
+against \((\{1,2\},1)\), two Sybils \((\{1\},1+\eps)\) and
 \((\{2\},1+\eps)\) each block \((\{1,2\},1)\) on their own, making
 both critical bids \(\kappa_i=0\). With
-\(\xi\sim\operatorname{Unif}[0,1]\), whenever aliases displace an
-external blocker of bid \(\kappa\), either one alias remains
+\(\xi\sim\operatorname{Unif}[0,1]\), whenever Sybils displace an
+external blocker of bid \(\kappa\), either one Sybil remains
 unshielded (paying at least \(\kappa\)), or at least two accepted
-aliases have bid at least \(\kappa\) while the rejected blocker
-keeps \(C\ge\kappa\). On \(\xi\le\kappa/C\), both aliases clear
+Sybils have bid at least \(\kappa\) while the rejected blocker
+keeps \(C\ge\kappa\). On \(\xi\le\kappa/C\), both Sybils clear
 \(\xi C\) and each pays at least
 \(\frac12\kappa\Pr[\xi\le\kappa/C]\) in expectation, cancelling the
 shielding discount.
 \item \emph{Physical survival trick (\(\mathcal A_k\)).} Because
 deleted goods in \(M\setminus\widetilde M\) cannot be allocated, no
-matter how a bidder splits a true target \(S\) across aliases, the
-aliases can cover \(S\) only if all of \(S\) survives
+matter how a bidder splits a true target \(S\) across Sybils, the
+Sybils can cover \(S\) only if all of \(S\) survives
 (\(S\subseteq\widetilde M\), probability \(q_k(S)\)). Meanwhile,
-each surviving alias pays \(\max\{\kappa_j,\xi C\}/q_k(S_j)\) with
+each surviving Sybil pays \(\max\{\kappa_j,\xi C\}/q_k(S_j)\) with
 conditional probability \(q_k(S_j)\), so its expected payment equals
 its payment in \(\mathcal A_\infty\) on the scored bids
 \(w_j=q_k(S_j)b_j\). False-name-proofness of \(\mathcal A_k\) thus
@@ -660,19 +677,15 @@ For every \(m\ge1\), the mechanism \(\mathcal M\) of
 Algorithm~\ref{alg:M} for single-minded bidders is ex-post
 feasible, universally truthful, false-name-proof in expectation,
 ex-post individually rational, and makes no positive transfers.
-For every type profile \(\theta\),
+Its worst-case welfare approximation ratio satisfies
 \[
-\E[\SW_{\mathcal M}(\theta)]
-\ge
-\frac{\OPT(\theta)}{
-4\sqrt{2m\ln(em)\bigl(1+\lfloor\log_2m\rfloor\bigr)}+8/e}.
+\frac{1}{\rho(\mathcal M)} = O\bigl(\sqrt m\log(m+1)\bigr),
 \]
-In particular, \(1/\rho(\mathcal M)=O(\sqrt m\log(m+1))\).
-The mechanism is anonymous in utilities and symmetric across
+with an explicit constant given in Proposition~\ref{prop:welfare}.
+Moreover, \(\mathcal M\) is anonymous in utilities, symmetric across
 goods, and runs in polynomial time (using \(O(n^2\log n+n^2m)\)
 arithmetic operations, and polynomial bit complexity under the
-discrete reserve of Section~\ref{sec:rand-implementation}). No
-independence-of-irrelevant-goods condition is imposed.
+discrete reserve of Section~\ref{sec:rand-implementation}).
 \end{theorem}
 
 The rest of the section proves Theorem~\ref{thm:main} in four
@@ -695,13 +708,15 @@ deletions, for an arbitrary reserve distribution \(\mu\) on
 \paragraph{Greedy notation.}
 A \emph{weighted report} \((S_i,w_i)\) consists of a nonempty
 target \(S_i\subseteq M\) and a weight \(w_i\ge0\). For a finite
-indexed profile \(T\) of weighted reports, let \(G(T)\) be the
-greedy packing obtained by scanning reports in nonincreasing order
-of weight and accepting a report whenever its target is disjoint
-from the previously accepted targets. Ties are broken by a
+indexed profile \(T\) of weighted reports, let \(G(T)\subseteq T\)
+be the \emph{greedy packing} obtained by scanning reports in
+nonincreasing order of weight and including a report in \(G(T)\)
+whenever adding it preserves feasibility (that is, its target is
+disjoint from all previously included targets). Ties are broken by a
 priority order \(\omega\) on identities, independent of values and
 targets, with every subprofile inheriting the induced order.
-Define the \emph{greedy normalizer} (the largest rejected weight)
+Define the \emph{greedy normalizer} (the largest weight excluded
+from \(G(T)\))
 \[
 C(T)=\max_{i\in T\setminus G(T)}w_i,
 \]
@@ -730,12 +745,14 @@ other bidder receives nothing and pays zero.
 \end{definition}
 
 In particular, \(\mathcal A_\infty=\mathcal A^{\operatorname{Unif}[0,1]}\).
-The truthfulness and false-name analysis of \(\mathcal A^{\mu}\)
-rests on two pure properties of greedy independent sets in the
-conflict graph of \(T\) (where two reports share an edge whenever
-their targets intersect).
+Before analyzing the full mechanism \(\mathcal A^{\mu}\) (which
+additionally filters \(G(T)\) through the random reserve \(\xi C\)),
+we record two elementary properties of the underlying greedy packing
+\(G(\cdot)\) and normalizer \(C(\cdot)\), viewed on the conflict
+graph of \(T\) (where two reports share an edge whenever their
+targets intersect).
 
-\begin{lemma}[Conflict-graph normalizer]
+\begin{lemma}
 \label{lem:greedy}
 Let \(T\) and \(E\) be weighted profiles.
 \begin{enumerate}
@@ -747,11 +764,15 @@ C(T)=
                  S_i\cap S_j\ne\varnothing}}
 \min\{w_i,w_j\}.
 \end{equation}
-In particular, \(C(T)\) does not depend on the priority order and
-cannot decrease when reports are added.
-\item[(b)] Add a report \((R,w)\) to \(E\) under a new identity.
-It is accepted by greedy if \(w>\kappa(R;E)\) and rejected if
-\(w<\kappa(R;E)\). Whenever it is accepted,
+In particular, \(C(T)\) does not depend on the priority order
+\(\omega\) and is monotone nondecreasing in the profile
+(\(T_1\subseteq T_2\implies C(T_1)\le C(T_2)\)) as well as in each
+report's target bundle.
+\item[(b)] Add a report \((R,w)\) to \(E\) under a new identity,
+forming \(T'=E\cup\{(R,w)\}\). Then \((R,w)\in G(T')\) if
+\(w>\kappa(R;E)\) and \((R,w)\notin G(T')\) if
+\(w<\kappa(R;E)\) \citep{lehmann2002truth}. Whenever
+\((R,w)\in G(T')\),
 \begin{equation}\label{eq:normalizer}
 C\bigl(E\cup\{(R,w)\}\bigr)=B(R;E).
 \end{equation}
@@ -760,19 +781,20 @@ C\bigl(E\cup\{(R,w)\}\bigr)=B(R;E).
 
 \begin{proof}
 (a) Because \(G(T)\) is an independent set in the conflict graph,
-every conflicting pair has at least one rejected member, whose
-weight is at most \(C(T)\); hence the right-hand side
-of~\eqref{eq:pair} is at most \(C(T)\). Conversely, every rejected
-report is blocked by an earlier accepted neighbor of at least its
-weight, so the minimum weight of that conflicting pair equals the
-rejected weight. This gives the reverse inequality.
+every conflicting pair has at least one member in
+\(T\setminus G(T)\), whose weight is at most \(C(T)\); hence the
+right-hand side of~\eqref{eq:pair} is at most \(C(T)\). Conversely,
+every report in \(T\setminus G(T)\) is blocked by an earlier
+included neighbor in \(G(T)\) of at least its weight, so the minimum
+weight of that conflicting pair equals the excluded report's weight.
+This gives the reverse inequality.
 
 (b) Reports processed before \((R,w)\) face the same decisions as
-in \(G(E)\), so \((R,w)\) is accepted if and only if no report of
+in \(G(E)\), so \((R,w)\in G(T')\) if and only if no report of
 \(G(E)\) processed before it intersects \(R\). This holds when
 \(w>\kappa(R;E)\) and fails when \(w<\kappa(R;E)\).
 
-Suppose \((R,w)\) is accepted, so \(w\ge\kappa(R;E)\). Every
+Suppose \((R,w)\in G(T')\), so \(w\ge\kappa(R;E)\). Every
 conflicting pair inside \(E\) has minimum weight at most \(C(E)\).
 For any \(j\in E\) conflicting with \(R\), either \(j\in G(E)\),
 so \(\min\{w,w_j\}=w_j\le\kappa(R;E)\), or \(j\notin G(E)\), so
@@ -787,10 +809,10 @@ On a single good, the conflict graph is complete and
 \(C(T)\) is simply the second-highest bid;
 Lemma~\ref{lem:greedy}(b) shows that \(C(T)\) retains the key
 property of the second-highest bid on arbitrary conflict graphs:
-for every greedy winner, it is independent of that winner's own
+for every report in \(G(T)\), it is independent of that report's own
 bid and nondecreasing in its target.
 
-\begin{lemma}[Ex-post properties of \(\mathcal A^{\mu}\)]
+\begin{lemma}
 \label{lem:threshold}
 For every reserve law \(\mu\) on \([0,1]\), the mechanism
 \(\mathcal A^{\mu}\) is ex-post feasible, universally truthful,
@@ -806,17 +828,18 @@ c_E(R)=\max\{\kappa(R;E),\,\xi B(R;E)\}.
 \begin{proof}
 Served bidders form a subset of \(G(T)\), and payments are
 nonnegative. Fix \((\omega,\xi)\) and \(E\). By
-Lemma~\ref{lem:greedy}(b), a report \((R,b)\) against \(E\) is
-accepted by greedy if \(b>\kappa(R;E)\) and rejected if
-\(b<\kappa(R;E)\); whenever accepted, its greedy critical weight
-is \(\kappa(R;E)\) and the normalizer of \(E\cup\{(R,b)\}\) is
-\(B(R;E)\). An accepted report therefore clears the reserve
-precisely when \(b\ge\xi B(R;E)\), and then pays
-\(\max\{\kappa(R;E),\xi B(R;E)\}=c_E(R)\). Thus \((R,b)\) wins and
-pays \(c_E(R)\) when \(b>c_E(R)\), loses when \(b<c_E(R)\), and at
-equality either loses or wins at payment \(b\). Moreover,
-enlarging \(R\) cannot decrease \(\kappa(R;E)\) or \(B(R;E)\), so
-\(c_E(R)\) is nondecreasing in \(R\) and independent of \(b\).
+Lemma~\ref{lem:greedy}(b), a report \((R,b)\) against \(E\) lies in
+\(G(E\cup\{(R,b)\})\) if \(b>\kappa(R;E)\) and does not if
+\(b<\kappa(R;E)\); whenever it is included in \(G(E\cup\{(R,b)\})\),
+its greedy critical weight is \(\kappa(R;E)\) and the normalizer of
+\(E\cup\{(R,b)\}\) is \(B(R;E)\). An included report therefore
+clears the reserve precisely when \(b\ge\xi B(R;E)\), and then pays
+\(\max\{\kappa(R;E),\xi B(R;E)\}=c_E(R)\). Thus \((R,b)\) is served
+(allocated \(R\)) and pays \(c_E(R)\) when \(b>c_E(R)\), is unserved
+when \(b<c_E(R)\), and at equality is either unserved or served at
+payment \(b\). Moreover, enlarging \(R\) cannot decrease
+\(\kappa(R;E)\) or \(B(R;E)\), so \(c_E(R)\) is nondecreasing in
+\(R\) and independent of \(b\).
 
 Each realization is therefore an exact, bid- and
 bundle-monotone critical-price mechanism---a price-oriented,
@@ -827,121 +850,133 @@ consequently DSIC and ex-post individually rational
 universal truthfulness \citep{dobzinski2006truthful}.
 \end{proof}
 
-For false names, the only combinatorial input is the following
-dichotomy: greedy packing reduces any multi-alias displacement of
-an external blocker---including indirect cascades of arbitrary
-length---to either one unshielded alias or at least two heavy
-aliases.
+To analyze false-name deviations in \(\mathcal A^{\mu}\), consider a
+bidder whose true target \(S\) would be blocked in \(G(E)\) by an
+external report of weight \(\kappa(S;E)\). Any family of Sybils whose
+targets jointly cover \(S\) in the greedy packing must displace that
+external blocker, possibly indirectly through a chain of conflicting
+reports. The next lemma shows that such a displacement can occur in
+only two ways: either at least two winning Sybils have weight at
+least \(\kappa(S;E)\), or a single winning Sybil has weight at least
+\(\kappa(S;E)\) and faces a greedy critical weight of at least
+\(\kappa(S;E)\) on its own.
 
-\begin{lemma}[Displacement dichotomy]
+\begin{lemma}
 \label{lem:displacement}
 Let \(E\) be a weighted profile, let \(S\subseteq M\) be a
-nonempty bundle, and put \(\kappa=\kappa(S;E)\) and
-\(B=B(S;E)\). Let \(T'\) be obtained from \(E\) by adding
-finitely many weighted reports under new identities \(A\), with a
-priority order extending that of \(E\). Let \(F\subseteq A\) be
-the set of new reports accepted in \(G(T')\), and suppose that the
-targets of \(F\) cover \(S\). Then
+nonempty bundle, and let \(T'\) be obtained from \(E\) by adding
+finitely many weighted reports under new identities \(A\). Fix any
+tie-breaking priority order \(\omega\) on \(T'\) (so that \(E\)
+inherits the same relative priority order among its identities), and
+let \(F=A\cap G(T')\) be the set of new reports included in
+\(G(T')\). If the targets of \(F\) cover \(S\), then
 \begin{equation}\label{eq:C-comparison}
-C(T')\ge B.
+C(T')\ge B(S;E).
 \end{equation}
-Moreover, if \(\kappa>0\), then one of the following holds:
+Moreover, if \(\kappa(S;E)>0\), then one of the following holds:
 \begin{enumerate}
 \item[(a)] at least two reports of \(F\) have weight at least
-\(\kappa\);
+\(\kappa(S;E)\);
 \item[(b)] exactly one report \(j\in F\) has weight at least
-\(\kappa\), and \(\kappa_j(T')\ge\kappa\).
+\(\kappa(S;E)\), and \(\kappa_j(T')\ge\kappa(S;E)\).
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-By Lemma~\ref{lem:greedy}(a), \(C(T')\ge C(E)\). If \(\kappa>0\),
-fix a report of \(G(E)\) of weight \(\kappa\) whose target
-intersects \(S\) (the \emph{blocker}). Because the targets of
-\(F\subseteq G(T')\) cover \(S\) and \(G(T')\) is disjoint, the
-blocker is rejected in \(T'\), giving \(C(T')\ge\kappa\) and
+By Lemma~\ref{lem:greedy}(a), \(C(T')\ge C(E)\). If
+\(\kappa(S;E)>0\), fix a report of \(G(E)\) of weight
+\(\kappa(S;E)\) whose target intersects \(S\) (the \emph{blocker}).
+Because the targets of \(F\subseteq G(T')\) cover \(S\) and the
+targets of \(G(T')\) are pairwise disjoint, the blocker is excluded
+from \(G(T')\), giving \(C(T')\ge\kappa(S;E)\) and
 proving~\eqref{eq:C-comparison}.
 
-Suppose now that \(\kappa>0\) and~(a) fails. Since \(F\ne\varnothing\),
-pick \(j\in F\) such that every report in \(F\setminus\{j\}\) has
-weight strictly below \(\kappa\). We show that
-\(\kappa_j(T')\ge\kappa\); since \(j\in G(T')\),
-Lemma~\ref{lem:greedy}(b) then forces \(w_j\ge\kappa_j(T')\ge\kappa\),
-yielding~(b).
+Suppose now that \(\kappa(S;E)>0\) and~(a) fails. Since
+\(F\ne\varnothing\), pick \(j\in F\) such that every report in
+\(F\setminus\{j\}\) has weight strictly below \(\kappa(S;E)\). We
+show that \(\kappa_j(T')\ge\kappa(S;E)\); since \(j\in G(T')\),
+Lemma~\ref{lem:greedy}(b) then forces
+\(w_j\ge\kappa_j(T')\ge\kappa(S;E)\), yielding~(b).
 
-Assume for contradiction that \(\kappa_j(T')<\kappa\): in
-\(T'\setminus\{j\}\), no accepted report of weight at least
-\(\kappa\) intersects \(S_j\). Call all reports of weight at least
-\(\kappa\) the \emph{prefix}; greedy processes the prefix before
-any lighter report. We claim that \(G(T')\) and
-\(G(T'\setminus\{j\})\) accept the same prefix reports other than
-\(j\). This is immediate if \(w_j<\kappa\). Otherwise, scanning
-the prefix in greedy order, the two runs agree before \(j\),
-\(j\) is accepted in \(G(T')\), and every later prefix report
-accepted in \(G(T'\setminus\{j\})\) is disjoint from \(S_j\) by
-assumption, so \(j\) alters no subsequent prefix decision.
+Assume for contradiction that \(\kappa_j(T')<\kappa(S;E)\): in
+\(T'\setminus\{j\}\), no report of weight at least \(\kappa(S;E)\)
+included in \(G(T'\setminus\{j\})\) intersects \(S_j\). Call all
+reports of weight at least \(\kappa(S;E)\) the \emph{prefix}; greedy
+processes the prefix before any lighter report. We claim that
+\(G(T')\) and \(G(T'\setminus\{j\})\) include the same prefix reports
+other than \(j\). This is immediate if \(w_j<\kappa(S;E)\).
+Otherwise, scanning the prefix in greedy order, the two runs agree
+before \(j\), \(j\) is included in \(G(T')\), and every later prefix
+report included in \(G(T'\setminus\{j\})\) is disjoint from \(S_j\)
+by assumption, so \(j\) alters no subsequent prefix decision.
 
-By the claim, any alias in \(A\setminus\{j\}\) accepted in the
+By the claim, any Sybil in \(A\setminus\{j\}\) included in the
 prefix of \(G(T'\setminus\{j\})\) would belong to
-\(F\setminus\{j\}\) and have weight at least \(\kappa\), which is
-impossible. Thus all aliases in the prefix of
-\(T'\setminus\{j\}\) are rejected. Deleting rejected reports never
-changes greedy, so the prefix of \(G(T'\setminus\{j\})\) coincides
-with the prefix of \(G(E)\). In particular, the blocker is
-accepted in \(G(T'\setminus\{j\})\) and, by the claim, in
-\(G(T')\), contradicting the first paragraph.
+\(F\setminus\{j\}\) and have weight at least \(\kappa(S;E)\), which
+is impossible. Thus all Sybils in the prefix of
+\(T'\setminus\{j\}\) are excluded from \(G(T'\setminus\{j\})\).
+Deleting excluded reports never changes greedy, so the prefix of
+\(G(T'\setminus\{j\})\) coincides with the prefix of \(G(E)\). In
+particular, the blocker is included in \(G(T'\setminus\{j\})\) and,
+by the claim, in \(G(T')\), contradicting the first paragraph.
 \end{proof}
 
-\begin{proposition}[Admissible reserve laws]
+\begin{proposition}
 \label{prop:reserve}
-Let \(\mu\) be a probability law on \([0,1]\), let \(\xi\sim\mu\),
-and consider the condition
+Let \(\mu\) be a probability law on \([0,1]\) with distribution
+function \(F(\beta)=\Pr_{\xi\sim\mu}[\xi\le\beta]\). If \(\mu\)
+satisfies
 \begin{equation*}\label{eq:R}
 \tag{R}
-\E\bigl[\xi\,\mathbf{1}\{\xi\le\beta\}\bigr]
-\ge\frac{\beta}{2}\Pr[\xi\le\beta]
-\qquad\text{for every }\beta\in[0,1].
+\int_0^\beta F(\zeta)\,d\zeta
+\le \frac{\beta}{2}F(\beta)
+\qquad\text{for every }\beta\in[0,1],
 \end{equation*}
-\begin{enumerate}
-\item[(a)] If \(\mu\) satisfies~\eqref{eq:R}, then
-\(\mathcal A^{\mu}\) satisfies the cover
+then \(\mathcal A^{\mu}\) satisfies the cover
 inequality~\eqref{eq:cover-general} and is therefore
-false-name-proof in expectation.
-\item[(b)] Conversely, if \(m\ge3\) and \(\mathcal A^{\mu}\) is
-false-name-proof in expectation, then \(\mu\)
-satisfies~\eqref{eq:R}.
-\end{enumerate}
+false-name-proof in expectation.\footnote{Conversely, when
+\(m\ge3\), condition~\eqref{eq:R} is also necessary for
+\(\mathcal A^{\mu}\) to be false-name-proof in expectation; see
+Proposition~\ref{prop:reserve-converse} in
+Appendix~\ref{app:reserve-converse}.}
 \end{proposition}
 
 \begin{proof}
-(a) By Lemma~\ref{lem:threshold} and
-Proposition~\ref{prop:cover}(a), it suffices to verify the cover
-inequality~\eqref{eq:cover-general} conditional on any priority
-order of \(E\) and arbitrary priorities of the aliases \(A\). Fix
-a target \(S\), external profile \(E\), and alias family
-\(\hat\theta_A\) with weights \(w_j\), forming \(T'\). Put
-\(\kappa=\kappa(S;E)\), \(B=B(S;E)\), \(C'=C(T')\), and let
-\(F=A\cap G(T')\). If the targets of \(F\) do not cover \(S\), the
-right-hand side of~\eqref{eq:cover-general} is zero and there is
-nothing to prove. Assume henceforth that they cover \(S\), and set
+By Lemma~\ref{lem:threshold} and Proposition~\ref{prop:cover}(a),
+we verify the cover inequality~\eqref{eq:cover-general}. Fix a
+target \(S\), external profile \(E\), and Sybil family
+\(\hat\theta_A\) with weights \(w_j\), forming \(T'\). Because a
+uniformly random priority order on \(E\cup\{i\}\) and a uniformly
+random priority order on \(T'=E\cup A\) induce the same uniform
+marginal distribution on the relative ordering of \(E\), we may
+couple them to agree on \(E\) and verify~\eqref{eq:cover-general}
+conditional on any fixed priority order \(\omega\) on \(T'\) (with
+\(E\) inheriting the induced order).
+
+Put \(\kappa=\kappa(S;E)\), \(B=B(S;E)\), \(C'=C(T')\), and let
+\(F_{\mathrm{win}}=A\cap G(T')\). If the targets of
+\(F_{\mathrm{win}}\) do not cover \(S\), the right-hand side
+of~\eqref{eq:cover-general} is zero and there is nothing to prove.
+Assume henceforth that they cover \(S\), and set
 \[
-F_S=\{j\in F:S_j\cap S\ne\varnothing\},
+F_S=\{j\in F_{\mathrm{win}}:S_j\cap S\ne\varnothing\},
 \qquad
 \alpha=\min_{j\in F_S}\min\{w_j,C'\},
 \]
 with the minimum attained by \(j_0\in F_S\).
 
-For any realization of \(\xi\in[0,1]\), an alias \(j\in F\) is
-served precisely when \(\xi C'\le\min\{w_j,C'\}\), paying
-\(\max\{\kappa_j(T'),\xi C'\}\). Because the targets of \(F\) are
-disjoint, every alias in \(F_S\) is required to cover \(S\), so
-the served aliases cover \(S\) only when \(\xi C'\le\alpha\).
-Since \(C'\ge B\) by~\eqref{eq:C-comparison} and
-\(c_E(S)=\max\{\kappa,\xi B\}\) by Lemma~\ref{lem:threshold}, it
+For any realization of \(\xi\in[0,1]\), a Sybil
+\(j\in F_{\mathrm{win}}\) is served precisely when
+\(\xi C'\le\min\{w_j,C'\}\), paying
+\(\max\{\kappa_j(T'),\xi C'\}\). Because the targets of
+\(F_{\mathrm{win}}\) are disjoint, every Sybil in \(F_S\) is
+required to cover \(S\), so the served Sybils cover \(S\) only when
+\(\xi C'\le\alpha\). Since \(C'\ge B\) by~\eqref{eq:C-comparison}
+and \(c_E(S)=\max\{\kappa,\xi B\}\) by Lemma~\ref{lem:threshold}, it
 suffices to prove
 \begin{equation}\label{eq:cover}
 \E_\xi\Bigl[\,
-\sum_{j\in F}
+\sum_{j\in F_{\mathrm{win}}}
 \mathbf{1}\{\xi C'\le\min\{w_j,C'\}\}
 \max\{\kappa_j(T'),\xi C'\}
 \Bigr]
@@ -952,94 +987,58 @@ suffices to prove
 \end{equation}
 We verify~\eqref{eq:cover} in three cases.
 
-\emph{Case 1: \(\kappa=0\).} Pointwise in \(\xi\), alias \(j_0\)
+\emph{Case 1: \(\kappa=0\).} Pointwise in \(\xi\), Sybil \(j_0\)
 pays at least \(\mathbf{1}\{\xi C'\le\alpha\}\,\xi C'\), matching
 the right-hand integrand.
 
 \emph{Case 2: \(\kappa>0\) and Lemma~\ref{lem:displacement}(b)
-holds.} Let \(j\in F\) be the unique alias of weight at least
-\(\kappa\), so \(\kappa_j(T')\ge\kappa\). Then
+holds.} Let \(j\in F_{\mathrm{win}}\) be the unique Sybil of
+weight at least \(\kappa\), so \(\kappa_j(T')\ge\kappa\). Then
 \(\min\{w_j,C'\}\ge\alpha\) (with equality if \(j=j_0\), and
 otherwise \(\alpha\le w_{j_0}<\kappa\le\min\{w_j,C'\}\)).
-Pointwise in \(\xi\), alias \(j\) alone pays at least
+Pointwise in \(\xi\), Sybil \(j\) alone pays at least
 \(\mathbf{1}\{\xi C'\le\alpha\}\max\{\kappa,\xi C'\}\).
 
 \emph{Case 3: \(\kappa>0\) and Lemma~\ref{lem:displacement}(a)
-holds.} Call aliases in \(F\) of weight at least \(\kappa\)
-\emph{heavy}; there are at least two, and
-\(\beta:=\kappa/C'\in(0,1]\). Every heavy alias clears \(\xi C'\)
+holds.} Call Sybils in \(F_{\mathrm{win}}\) of weight at least
+\(\kappa\) \emph{heavy}; there are at least two, and
+\(\beta:=\kappa/C'\in(0,1]\). Every heavy Sybil clears \(\xi C'\)
 whenever \(\xi\le\beta\), paying at least \(\xi C'\). If
-\(\alpha\ge\kappa\), pick a heavy alias \(j\ne j_0\); the payments
+\(\alpha\ge\kappa\), pick a heavy Sybil \(j\ne j_0\); the payments
 of \(j_0\) and \(j\) total at least
 \(\mathbf{1}\{\xi C'\le\alpha\}\,\xi C'
 +\mathbf{1}\{\xi\le\beta\}\,\xi C'\), while
 \(\mathbf{1}\{\xi C'\le\alpha\}\max\{\kappa,\xi C'\}
 =\mathbf{1}\{\xi\le\beta\}\,\kappa
 +\mathbf{1}\{\kappa<\xi C'\le\alpha\}\,\xi C'\).
-If \(\alpha<\kappa\), two heavy aliases pay at least
+If \(\alpha<\kappa\), two heavy Sybils pay at least
 \(2\,\mathbf{1}\{\xi\le\beta\}\,\xi C'\), while the right-hand
 integrand is at most \(\mathbf{1}\{\xi\le\beta\}\,\kappa\). In
 both subcases, the left-hand integrand exceeds the right-hand
-integrand by at least \(\mathbf{1}\{\xi\le\beta\}(2\xi-\beta)C'\),
-whose expectation is nonnegative by~\eqref{eq:R}.
-
-(b) Suppose~\eqref{eq:R} fails at some \(\beta\in(0,1]\). On goods
-\(1,2,3\), let \(E\) consist of two reports \((\{3\},1)\) and one
-report \((\{1,2\},\beta)\), so \(C(E)=1\),
-\(\kappa(\{1,2\};E)=\beta\), and \(B(\{1,2\};E)=1\). A truthful
-bidder of type \((\{1,2\},\beta)\) has utility
-\(\max\{0,\beta-\max\{\beta,\xi\}\}=0\) identically. Submitting
-two aliases \((\{1\},\beta')\) and \((\{2\},\beta')\) with
-\(\beta'>\beta\) displaces \((\{1,2\},\beta)\), leaving \(C'=1\)
-and \(\kappa_1=\kappa_2=0\). Both aliases are served whenever
-\(\xi\le\beta'\) and each pays \(\xi\), yielding expected utility
-\(\beta\Pr[\xi\le\beta']-2\,\E[\xi\,\mathbf{1}\{\xi\le\beta'\}]\).
-As \(\beta'\downarrow\beta\), this converges to
-\(\beta\Pr[\xi\le\beta]-2\,\E[\xi\,\mathbf{1}\{\xi\le\beta\}]>0\),
-violating false-name-proofness in expectation.
-\end{proof}
-
-\paragraph{Myerson interpretation and canonical reserve laws.}
-Let \(F(\beta)=\Pr[\xi\le\beta]\) be the distribution function of
-\(\mu\). By Fubini's theorem,
+integrand by at least \(\mathbf{1}\{\xi\le\beta\}(2\xi-\beta)C'\).
+By Fubini's theorem applied to
+\((\beta-\xi)\mathbf{1}\{\xi\le\beta\}
+=\int_0^\beta\mathbf{1}\{\xi\le\zeta\}\,d\zeta\),
+we have
 \[
-\E\bigl[\xi\,\mathbf{1}\{\xi\le\beta\}\bigr]
+\E_\xi\bigl[\xi\,\mathbf{1}\{\xi\le\beta\}\bigr]
 =\beta F(\beta)-\int_0^\beta F(\zeta)\,d\zeta,
 \]
-which is the expected payment associated with the monotone
-allocation probability \(F\) by \citet{myerson1981optimal}.
-Condition~\eqref{eq:R} is therefore equivalent to
-\(\int_0^\beta F(\zeta)\,d\zeta\le\frac{\beta}{2}F(\beta)\): on
-every level \([0,\beta]\), Myerson surplus must not exceed Myerson
-payment, so two shielding aliases together pay at least the full
-bid times service probability. Equivalently,
-\(\beta^{-2}\int_0^\beta F(\zeta)\,d\zeta\) is nondecreasing on
-\((0,1]\), so every admissible law satisfies
-\(\int_0^\beta F(\zeta)\,d\zeta\le\beta^2/2\). Three examples
-illuminate the boundary:
-\begin{itemize}
-\item \emph{Continuous uniform law \(\operatorname{Unif}[0,1]\).}
-It is the unique law attaining equality in~\eqref{eq:R} at every
-\(\beta\in[0,1]\), serving low bids as frequently as~\eqref{eq:R}
-permits.
-\item \emph{Deterministic reserve \(\xi\equiv\beta_0\).}
-It satisfies~\eqref{eq:R} if and only if \(\beta_0\ge1/2\). Every
-greedy winner below \(C/2\) is then excluded, explaining why
-deterministic reserves encounter the \((m+1)/2\) welfare barrier
-of Section~\ref{sec:deterministic} and \citet{iwasaki2010worst}.
-\item \emph{Discrete uniform law \(\operatorname{Unif}\{1/M,2/M,\ldots,1\}\).}
-For every integer \(M\ge1\) and every \(\beta\in[0,1]\), putting
-\(k=\lfloor\beta M\rfloor\) gives \(\beta<(k+1)/M\) and hence
+and therefore
 \[
-\E\bigl[\xi\,\mathbf{1}\{\xi\le\beta\}\bigr]
-=\frac{k(k+1)}{2M^2}
-\ge\frac{\beta k}{2M}
-=\frac{\beta}{2}\Pr[\xi\le\beta].
+\E_\xi\bigl[\mathbf{1}\{\xi\le\beta\}(2\xi-\beta)C'\bigr]
+= C'\Bigl(\beta F(\beta)-2\int_0^\beta F(\zeta)\,d\zeta\Bigr)
+\ge 0
 \]
-Every finite uniform grid therefore satisfies~\eqref{eq:R}; we use
-this in Section~\ref{sec:rand-implementation} for exact rational
-arithmetic without giving up universal truthfulness.
-\end{itemize}
+by~\eqref{eq:R}.
+\end{proof}
+
+In particular, the continuous uniform law \(\operatorname{Unif}[0,1]\)
+has distribution function \(F(\zeta)=\zeta\), which
+satisfies~\eqref{eq:R} with equality
+(\(\int_0^\beta\zeta\,d\zeta=\beta^2/2=\frac{\beta}{2}F(\beta)\));
+hence \(\mathcal A_\infty=\mathcal A^{\operatorname{Unif}[0,1]}\)
+is false-name-proof in expectation.
 
 \subsection{Physical thinning and scale mixtures}
 \label{sec:rand-thinning}
@@ -1056,105 +1055,126 @@ Section~\ref{sec:rand-reserve}.
 
 \begin{definition}[Physical thinning]
 \label{def:thinning}
-Let \(\mathcal M_0\) be an exact mechanism, and let
-\(\widetilde M\subseteq M\) be a random set of \emph{surviving}
-goods, drawn independently of the reports and of the randomness of
-\(\mathcal M_0\), with survival probabilities
+Let \(\mathcal M_0=(X^0,P^0)\) be an exact mechanism and let
+\(\widetilde M\subseteq M\) be a random subset of surviving goods,
+independent of the reports and of \(\mathcal M_0\), with
 \(q(R)=\Pr[R\subseteq\widetilde M]>0\) for all \(R\subseteq M\).
-For any profile \(\hat\theta\) with reports \((S_i,b_i)\), write
-\(q\hat\theta\) for the \emph{scored profile} with reports
-\((S_i,q(S_i)b_i)\). The \emph{thinning} of \(\mathcal M_0\) by
-\(\widetilde M\) runs \(\mathcal M_0\) on \(q\hat\theta\), serves
-bidder \(i\) with \(S_i\) precisely when \(\mathcal M_0\) serves
-\(i\) and \(S_i\subseteq\widetilde M\), and then charges
-\(P_i/q(S_i)\), where \(P_i\) is \(i\)'s payment in
-\(\mathcal M_0\). Unserved bidders pay zero.
+For any profile \(\hat\theta=((S_i,b_i))_{i\in N}\), write
+\(q\hat\theta=((S_i,q(S_i)b_i))_{i\in N}\). The \emph{physical
+thinning} of \(\mathcal M_0\) by \(\widetilde M\) is the mechanism
+\(\mathcal M'=(X',P')\) that runs \(\mathcal M_0\) on
+\(q\hat\theta\), draws \(\widetilde M\) independently, and lets each
+bidder keep its allocated bundle only if all goods in \(S_i\) survive:
+\[
+X'_i(\hat\theta)=
+\begin{cases}
+X^0_i(q\hat\theta) & \text{if } S_i\subseteq\widetilde M,\\
+\varnothing & \text{otherwise,}
+\end{cases}
+\qquad
+P'_i(\hat\theta)=\frac{\mathbf{1}\{S_i\subseteq\widetilde M\}}{q(S_i)}\,P^0_i(q\hat\theta).
+\]
 \end{definition}
 
-\begin{proposition}[Thinning preserves incentives]
+\begin{proposition}
 \label{prop:thinning}
-Let \(\mathcal M_0\) be an exact mechanism that makes no positive
-transfers. Its thinning by \(\widetilde M\) is exact and makes no
-positive transfers. Moreover:
-\begin{enumerate}
-\item[(a)] if \(\mathcal M_0\) is ex-post feasible (or ex-post
-individually rational), then so is the thinning;
-\item[(b)] if \(\mathcal M_0\) is truthful in expectation (or
-false-name-proof in expectation), then so is the thinning;
-\item[(c)] if \(\mathcal M_0\) is universally truthful and ex-post
-individually rational, then the thinning is universally truthful;
-\item[(d)] for every type profile \(\theta\), the expected welfare
-of the thinning at \(\theta\) equals
-\(\E[\SW_{\mathcal M_0}(q\theta)]\).
-\end{enumerate}
+Let \(\mathcal M_0\) be an exact mechanism that is ex-post feasible,
+universally truthful, ex-post individually rational, and satisfies
+NPT, and let \(\mathcal M'\) be its physical thinning by
+\(\widetilde M\). Then \(\mathcal M'\) preserves all five
+properties; furthermore, if \(\mathcal M_0\) satisfies the cover
+inequality~\eqref{eq:cover-general}, then so does \(\mathcal M'\)
+(and hence \(\mathcal M'\) is false-name-proof in expectation).
+Moreover, for every type profile \(\theta\),
+\[
+\E\bigl[\SW_{\mathcal M'}(\theta)\bigr]
+= \E\bigl[\SW_{\mathcal M_0}(q\theta)\bigr].
+\]
 \end{proposition}
 
 \begin{proof}
-The thinning allocates a subset of the bundles allocated by
-\(\mathcal M_0\) and multiplies positive payments by positive
-constants, preserving exactness, NPT, and ex-post feasibility.
+Since \(X'_i(\hat\theta)\subseteq X^0_i(q\hat\theta)\in\{\varnothing,S_i\}\)
+and \(P'_i(\hat\theta)\ge0\) with \(P'_i(\hat\theta)=0\) whenever
+\(X'_i(\hat\theta)=\varnothing\), the thinning \(\mathcal M'\) is
+exact, ex-post feasible, and satisfies NPT.
 
-Fix a bidder of type \((S,v)\) against an external profile \(E\),
-and put \(z=q(S)v\). Compare this bidder in the thinning against
-\(E\) with a \emph{fictitious} bidder of type \((S,z)\) in
-\(\mathcal M_0\) against \(qE\).
-
-\emph{Truthful reports and~(a), (d).} Under truthful reporting,
-\(\mathcal M_0\) runs on \((S,z)\) against \(qE\), generating
-tentative payment \(P\). The bidder's realized utility in the
-thinning is
-\begin{equation}\label{eq:thin-truthful}
-\mathbf{1}\{S\subseteq\widetilde M\}
-\left(v\,\mathbf{1}\{\text{served in }\mathcal M_0\}-\frac{P}{q(S)}\right)
-=\frac{\mathbf{1}\{S\subseteq\widetilde M\}}{q(S)}
-\bigl(z\,\mathbf{1}\{\text{served in }\mathcal M_0\}-P\bigr),
+\emph{Realized critical prices, universal truthfulness, and ex-post IR.}
+Let \(c^0_{i,E}(R)\) denote the realized critical price of
+\(\mathcal M_0\). Fix a realization of \((\mathcal M_0,\widetilde M)\),
+an identity \(i\), an external profile \(E\), and a report \((R,b)\).
+In \(\mathcal M'\), bidder \(i\) is never served if
+\(R\not\subseteq\widetilde M\); if \(R\subseteq\widetilde M\), it is
+served with \(R\) whenever \(q(R)b>c^0_{i,qE}(R)\) (paying
+\(c^0_{i,qE}(R)/q(R)\)), is not served whenever
+\(q(R)b<c^0_{i,qE}(R)\), and at equality either is not served or is
+served at payment \(c^0_{i,qE}(R)/q(R)=b\). Thus \(\mathcal M'\) is a
+critical-price mechanism with realized critical price
+\begin{equation}\label{eq:thin-crit}
+c'_{i,E}(R)=
+\begin{cases}
+c^0_{i,qE}(R)/q(R) & \text{if } R\subseteq\widetilde M,\\
++\infty & \text{otherwise.}
+\end{cases}
 \end{equation}
-a nonnegative multiple of the fictitious bidder's realized utility
-in \(\mathcal M_0\), proving ex-post IR in~(a). Since
-\(\widetilde M\) is independent of \(\mathcal M_0\), taking
-expectations shows that both bidders have the same truthful
-expected utility and that the bidder is served in the thinning
-with probability \(q(S)\) times its service probability in
-\(\mathcal M_0\). Multiplying by \(v_i\) and summing over bidders
-gives~(d).
+Because every realization of \(\mathcal M_0\) is exact, DSIC, IR,
+and NPT, \(c^0_{i,qE}(R)\) is nonnegative, independent of \(b\), and
+nondecreasing in \(R\) \citep{lehmann2002truth,mualem2008truthful};
+meanwhile, \(q(R)=\Pr[R\subseteq\widetilde M]\) is positive and
+nonincreasing in \(R\), and \(S\subseteq R\subseteq\widetilde M\)
+implies \(S\subseteq\widetilde M\). Hence \(c'_{i,E}(R)\) is
+independent of \(b\) and nondecreasing in \(R\). Every realization of
+\(\mathcal M'\) is therefore DSIC and ex-post IR
+\citep[Theorem~4]{lehmann2002truth}, so \(\mathcal M'\) is universally
+truthful and ex-post IR.
 
-\emph{False names and~(b).} Replace the truthful report by aliases
-\((S_j,b_j)\), \(j\in A\), so \(\mathcal M_0\) runs on
-\((S_j,q(S_j)b_j)\) against \(qE\) and serves a random subset
-\(D\subseteq A\) with payments \(P_j\). Because deleted goods are
-never allocated, the aliases cover \(S\) in the thinning only if
-both \(S\subseteq\bigcup_{j\in D}S_j\) and
-\(S\subseteq\widetilde M\). By independence, the bidder's expected
-value is at most
+\emph{Cover inequality and false-name-proofness.}
+Assume \(\mathcal M_0\) satisfies~\eqref{eq:cover-general}. Fix a
+bidder \(i\), target \(S\subseteq M\), external profile \(E\), and
+finite Sybil family \(\hat\theta_A=((S_j,b_j))_{j\in A}\). Let
+\(D_0\subseteq A\) and \(D'\subseteq A\) be the random sets of Sybils
+served by \(\mathcal M_0\) on \((q\hat\theta_A,qE)\) and by
+\(\mathcal M'\) on \((\hat\theta_A,E)\), respectively, and write
+\(c^0_j:=c^0_{j,\,qE\cup q\hat\theta_{A\setminus\{j\}}}(S_j)\) and
+\(c'_j:=c'_{j,\,E\cup\hat\theta_{A\setminus\{j\}}}(S_j)\). By
+Definition~\ref{def:thinning}, \(j\in D'\) if and only if
+\(j\in D_0\) and \(S_j\subseteq\widetilde M\), in which case
+\(c'_j=c^0_j/q(S_j)\) by~\eqref{eq:thin-crit}. Independence of
+\(\widetilde M\) and \(\mathcal M_0\) therefore gives
 \[
-v\,q(S)\Pr\Bigl[S\subseteq\bigcup_{j\in D}S_j\Bigr]
-=z\Pr\Bigl[S\subseteq\bigcup_{j\in D}S_j\Bigr].
+\E\Bigl[\,\sum_{j\in D'}c'_j\Bigr]
+=\E\Bigl[\,\sum_{j\in D_0}\frac{\mathbf{1}\{S_j\subseteq\widetilde M\}}{q(S_j)}\,c^0_j\Bigr]
+=\E\Bigl[\,\sum_{j\in D_0}c^0_j\Bigr].
 \]
-Each alias \(j\in D\) pays \(P_j/q(S_j)\) with conditional
-probability \(\Pr[S_j\subseteq\widetilde M]=q(S_j)\), so its
-expected payment equals \(\E[P_j\mathbf{1}\{j\in D\}]\), its
-expected payment in \(\mathcal M_0\). Hence the deviation's
-expected utility in the thinning is at most the fictitious
-bidder's expected utility from the scored aliases in
-\(\mathcal M_0\), which by FNP of \(\mathcal M_0\) is at most the
-fictitious truthful utility---equal to the thinning's truthful
-utility. Taking \(|A|=1\) gives truthfulness, proving~(b).
+For the right-hand side of~\eqref{eq:cover-general}, because
+\(X'_j(\hat\theta_A,E)\subseteq X^0_j(q\hat\theta_A,qE)\cap\widetilde M\)
+for every \(j\in A\), covering \(S\) in \(\mathcal M'\) requires both
+\(S\subseteq\bigcup_{j\in A}X^0_j(q\hat\theta_A,qE)\) and
+\(S\subseteq\widetilde M\). Applying~\eqref{eq:thin-crit} pointwise
+(with \(0\cdot(+\infty)=0\)) and taking expectations by independence
+of \(\widetilde M\) and \(\mathcal M_0\) gives
+\begin{align*}
+\E\Bigl[\mathbf{1}\Bigl\{S\subseteq\bigcup_{j\in A}X'_j(\hat\theta_A,E)\Bigr\}\,c'_{i,E}(S)\Bigr]
+&\le \E\Bigl[\mathbf{1}\Bigl\{S\subseteq\bigcup_{j\in A}X^0_j(q\hat\theta_A,qE)\Bigr\}\,
+\frac{\mathbf{1}\{S\subseteq\widetilde M\}}{q(S)}\,c^0_{i,qE}(S)\Bigr] \\
+&= \E\Bigl[\mathbf{1}\Bigl\{S\subseteq\bigcup_{j\in A}X^0_j(q\hat\theta_A,qE)\Bigr\}\,c^0_{i,qE}(S)\Bigr].
+\end{align*}
+Since \(\mathcal M_0\) satisfies~\eqref{eq:cover-general} on
+\((q\hat\theta_A,qE)\), combining the two displays shows that
+\(\mathcal M'\) satisfies~\eqref{eq:cover-general}, and is therefore
+false-name-proof in expectation by Proposition~\ref{prop:cover}(a).
 
-\emph{Universal truthfulness and~(c).} Fix a realization of
-\(\mathcal M_0\) and \(\widetilde M\), and consider any single
-report \((R,b)\). If it is not served in the thinning or
-\(S\not\subseteq R\), its realized utility is at most zero, hence
-at most the truthful realized utility by~(a). Otherwise
-\(S\subseteq R\subseteq\widetilde M\), so \(q(R)\le q(S)\), and
-\((R,q(R)b)\) is served in \(\mathcal M_0\) at some payment
-\(P\ge0\). The realized utility is
-\[
-v-\frac{P}{q(R)}\le v-\frac{P}{q(S)}=\frac{z-P}{q(S)},
-\]
-which by universal truthfulness of \(\mathcal M_0\) is at most
-\(q(S)^{-1}\) times the fictitious truthful realized utility---the
-right-hand side of~\eqref{eq:thin-truthful} when
-\(S\subseteq\widetilde M\).
+\emph{Expected welfare.}
+At any truthful profile \(\theta=((S_i,v_i))_{i\in N}\), bidder \(i\)
+receives \(S_i\) in \(\mathcal M'\) if and only if
+\(X^0_i(q\theta)=S_i\) and \(S_i\subseteq\widetilde M\). By
+independence of \(\widetilde M\) and \(\mathcal M_0\),
+\begin{align*}
+\E\bigl[\SW_{\mathcal M'}(\theta)\bigr]
+&=\sum_{i\in N}v_i\,\Pr[S_i\subseteq\widetilde M]\,\Pr\bigl[X^0_i(q\theta)=S_i\bigr] \\
+&=\sum_{i\in N}\bigl(q(S_i)v_i\bigr)\Pr\bigl[X^0_i(q\theta)=S_i\bigr]
+=\E\bigl[\SW_{\mathcal M_0}(q\theta)\bigr].
+\qedhere
+\end{align*}
 \end{proof}
 
 \begin{corollary}\label{cor:mixture}
@@ -1170,12 +1190,15 @@ and makes no positive transfers. In particular, this holds for
 \end{corollary}
 
 \begin{proof}
-By Lemma~\ref{lem:threshold} and Proposition~\ref{prop:reserve}(a),
-\(\mathcal A^{\mu}\) has all five properties (and is exact). By
+By Lemma~\ref{lem:threshold} and Proposition~\ref{prop:reserve},
+\(\mathcal A^{\mu}\) is exact, ex-post feasible, universally
+truthful, ex-post individually rational, makes no positive transfers,
+and satisfies the cover inequality~\eqref{eq:cover-general}. By
 Proposition~\ref{prop:thinning}, each thinned scale mechanism
-inherits them. Ex-post properties hold for every drawn scale, and
-averaging expected utilities over an independent scale draw
-preserves false-name-proofness in expectation.
+inherits these properties and is false-name-proof in expectation.
+Ex-post properties hold for every drawn scale, and averaging expected
+utilities over an independent scale draw preserves
+false-name-proofness in expectation.
 \end{proof}
 
 \subsection{Welfare of the dyadic mixture}
@@ -1189,7 +1212,7 @@ the product \(V\varphi\) of the maximum bid and expected welfare;
 mixing \(\mathcal A_\infty\) with thinned scales closes the loop
 via AM--GM.
 
-\begin{lemma}[Second-moment bound and charging for \(\mathcal A_\infty\)]
+\begin{lemma}
 \label{lem:welfare-base}
 Let \(\theta\) be a type profile with \(\max_i v_i\le V\). Fix a
 priority order \(\omega\) in \(\mathcal A_\infty\), let \(G\) and
@@ -1239,7 +1262,7 @@ Winners with \(|S_j|>\chi\) contribute at most \(|I|\) times their
 largest value.
 \end{proof}
 
-\begin{proposition}[Welfare guarantee]
+\begin{proposition}
 \label{prop:welfare}
 For every type profile \(\theta\),
 \[
@@ -1254,7 +1277,7 @@ For every type profile \(\theta\),
 Put \(V=\max_i v_i\); the claim is trivial if \(V=0\). For each
 scale \(k\in\mathcal K\cup\{\infty\}\), let \(\Phi_k\) be the
 expected welfare of \(\mathcal A_k\) at \(\theta\). By
-Proposition~\ref{prop:thinning}(d), \(\Phi_k\) equals the expected
+Proposition~\ref{prop:thinning}, \(\Phi_k\) equals the expected
 welfare of \(\mathcal A_\infty\) on the scored profile
 \(q_k\theta\), whose weights \(w_i=q_k(S_i)v_i\) are at most
 \(V\). Writing \(\varphi_{k,\omega}\) for the expected welfare of
@@ -1355,16 +1378,26 @@ When \(\xi\sim\operatorname{Unif}[0,1]\), the realized
 payment in Algorithm~\ref{alg:M} is continuous whenever
 \(\xi C>\kappa_i\). Unlike conditional expected-payment
 implementations (which sacrifice universal truthfulness),
-Proposition~\ref{prop:reserve} and the discussion following it
-allow an exact rational implementation that \emph{preserves
-universal truthfulness}: simply replace
-\(\xi\sim\operatorname{Unif}[0,1]\) by the discrete uniform
-reserve \(\xi_M\sim\operatorname{Unif}\{1/M,2/M,\ldots,1\}\) with
-\(M=m^2\). Because this discrete uniform law
-satisfies~\eqref{eq:R}, Corollary~\ref{cor:mixture} ensures that
-all incentive guarantees---including
-universal truthfulness, ex-post IR, NPT, and FNP in
-expectation---hold verbatim.
+Proposition~\ref{prop:reserve} allows an exact rational
+implementation that \emph{preserves universal truthfulness}:
+simply replace \(\xi\sim\operatorname{Unif}[0,1]\) by the
+discrete uniform reserve
+\(\xi_M\sim\operatorname{Unif}\{1/M,2/M,\ldots,1\}\) with
+\(M=m^2\). Indeed, its distribution function is
+\(F_M(\zeta)=\lfloor\zeta M\rfloor/M\); for every \(\beta\in[0,1]\),
+putting \(k=\lfloor\beta M\rfloor\) gives \(\beta<(k+1)/M\) and
+hence
+\[
+\int_0^\beta F_M(\zeta)\,d\zeta
+=\sum_{r=0}^{k-1}\frac{r}{M^2}+\frac{k}{M}\Bigl(\beta-\frac{k}{M}\Bigr)
+=\frac{k\beta}{M}-\frac{k(k+1)}{2M^2}
+\le\frac{k\beta}{M}-\frac{k\beta}{2M}
+=\frac{\beta}{2}F_M(\beta).
+\]
+Thus \(\xi_M\) satisfies~\eqref{eq:R}, and Corollary~\ref{cor:mixture}
+ensures that all incentive guarantees---including universal
+truthfulness, ex-post IR, NPT, and FNP in expectation---hold
+verbatim.
 
 The welfare loss from discretization is negligible. At scale
 \(\infty\), the highest bidder still satisfies \(V\ge C\ge\xi_M C\)
@@ -1396,7 +1429,7 @@ elementary finite-precision draws.
 
 \paragraph{Scope and extensions.}
 The false-name guarantee is in expectation, with a physical bidder
-liable for the payments of all its aliases. Thinning does not
+liable for the payments of all its Sybils. Thinning does not
 impose independence of irrelevant goods, since adding a privately
 desired good alters a bundle's survival probability. Finally, the
 reserve-greedy analysis of Section~\ref{sec:rand-reserve} applies
@@ -1408,4 +1441,46 @@ the worst-case ratio over all profiles is unchanged.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{sample-bibliography}
+
+\appendix
+
+\section{Necessity of condition~(R)}
+\label{app:reserve-converse}
+
+\begin{proposition}\label{prop:reserve-converse}
+Let \(\mu\) be a probability law on \([0,1]\) with distribution
+function \(F(\beta)=\Pr_{\xi\sim\mu}[\xi\le\beta]\). If \(m\ge3\)
+and \(\mathcal A^{\mu}\) is false-name-proof in expectation, then
+\(\mu\) satisfies~\eqref{eq:R}:
+\[
+\int_0^\beta F(\zeta)\,d\zeta \le \frac{\beta}{2}F(\beta)
+\qquad\text{for every }\beta\in[0,1].
+\]
+\end{proposition}
+
+\begin{proof}
+Suppose~\eqref{eq:R} fails at some \(\beta\in(0,1]\), so that
+\(2\int_0^\beta F(\zeta)\,d\zeta > \beta F(\beta)\). On goods
+\(1,2,3\), let \(E\) consist of two reports \((\{3\},1)\) and one
+report \((\{1,2\},\beta)\), so \(C(E)=1\),
+\(\kappa(\{1,2\};E)=\beta\), and \(B(\{1,2\};E)=1\). A truthful
+bidder of type \((\{1,2\},\beta)\) has realized utility
+\(\max\{0,\beta-\max\{\beta,\xi\}\}=0\) identically. Submitting
+two Sybils \((\{1\},\beta')\) and \((\{2\},\beta')\) with
+\(\beta'>\beta\) displaces \((\{1,2\},\beta)\), leaving \(C'=1\)
+and \(\kappa_1=\kappa_2=0\). Both Sybils are served whenever
+\(\xi\le\beta'\) and each pays \(\xi\), yielding expected utility
+\(\beta F(\beta')-2\,\E[\xi\,\mathbf{1}\{\xi\le\beta'\}]\).
+By right-continuity of \(F\) and dominated convergence, as
+\(\beta'\downarrow\beta\) this converges to
+\[
+\beta F(\beta)-2\,\E\bigl[\xi\,\mathbf{1}\{\xi\le\beta\}\bigr]
+=\beta F(\beta)-2\Bigl(\beta F(\beta)-\int_0^\beta F(\zeta)\,d\zeta\Bigr)
+=2\int_0^\beta F(\zeta)\,d\zeta-\beta F(\beta)
+>0,
+\]
+where the first equality uses Fubini's theorem as in the proof of
+Proposition~\ref{prop:reserve}. This violates false-name-proofness
+in expectation.
+\end{proof}
 \end{document}

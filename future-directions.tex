@@ -1,0 +1,598 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{bbm}
+\usepackage{hyperref}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\SW}{\mathrm{SW}}
+\newcommand{\eps}{\varepsilon}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Future Directions and Auxiliary Results:\\
+False-Name-Proof Combinatorial Auctions}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent
+\emph{Note.} This standalone working document collects open research
+questions and auxiliary results related to our paper on false-name-proof
+combinatorial auctions. None of this material is included in
+\texttt{main.tex}. Section~\ref{sec:questions} lists potential future
+questions; Section~\ref{sec:solutions} records complete proofs and
+partial results addressing several of them.
+
+%======================================================================
+\section{Potential Future Research Questions}
+\label{sec:questions}
+%======================================================================
+
+We use the same notation as in the main paper: $M=[m]$ is the set of
+indivisible goods, single-minded bidders have private types
+$\theta_i=(S_i,v_i)$ with nonempty $S_i\subseteq M$ and $v_i\ge0$, and
+$\rho(\mathcal M)=\inf_{\theta:\,\OPT(\theta)>0}
+\E[\SW_{\mathcal M}(\theta)]/\OPT(\theta)$ denotes the worst-case
+welfare fraction (whose reciprocal $1/\rho(\mathcal M)$ is the
+worst-case welfare approximation ratio).
+
+\begin{question}[Removing the $O(\log m)$ gap in polynomial time]
+\label{q:rand-fnp}
+Our polynomial-time randomized mechanism achieves
+$1/\rho(\mathcal M)=O(\sqrt{m}\log m)$ under false-name-proofness
+(FNP) in expectation, incurring only an extra $O(\log m)$ factor over
+classical greedy ($O(\sqrt{m})$). Can a polynomial-time randomized
+mechanism that is FNP in expectation match $O(\sqrt{m})$ exactly?
+\end{question}
+
+\begin{question}[Dropping polynomial time: information-theoretic limits]
+\label{q:no-poly}
+What happens if we drop computational constraints (polynomial runtime)?
+For single-minded bidders without false names, VCG achieves welfare
+fraction $1$ in exponential time. Under randomized FNP in expectation,
+can an exponential-time mechanism obtain substantially better welfare
+than $O(\sqrt{m}\log m)$---for instance, $O(\log m)$ or even $O(1)$---or
+does false-name-proofness itself impose an information-theoretic lower
+bound?
+\end{question}
+
+\begin{question}[Deterministic FNP without symmetry across goods]
+\label{q:no-sym}
+Our deterministic upper bound $\rho(\mathcal M)\le 2/(m+1)$ removes
+independence of irrelevant goods (IIG) but still assumes anonymity
+across bidders and \emph{symmetry across goods}. What happens if we
+drop symmetry across goods (keeping bidder anonymity)? Can an
+asymmetric deterministic FNP mechanism strictly beat $2/(m+1)$ in the
+worst case over all profiles, or does a linear $\Omega(m)$ barrier
+persist?
+\end{question}
+
+\begin{question}[Worst-case welfare under bid withdrawal (FNPW)]
+\label{q:fnpw}
+In \emph{false-name-proofness with bid withdrawal} (FNPW)
+\cite{guo2010fnpw,zhao2014single}, after allocations and payments are
+realized, a physical bidder controlling a Sybil family $A$ may
+selectively default on (withdraw) any subset $A\setminus B$, forfeiting
+their allocations and avoiding their payments, so its realized utility
+is
+\[
+\max_{B\subseteq A}\left(
+  v_i\!\left(\bigcup_{j\in B}X_j(\hat\theta_A,E)\right)
+  -\sum_{j\in B}P_j(\hat\theta_A,E)
+\right).
+\]
+Our randomized reserve-greedy mechanism fails FNPW because a decoy
+Sybil can displace an external blocker, reduce another Sybil's critical
+price, and then withdraw.
+\begin{enumerate}
+\item[(a)] What is the tight worst-case welfare fraction for
+\emph{deterministic} FNPW mechanisms (without IIG)?
+\item[(b)] What is the optimal worst-case welfare approximation ratio
+for \emph{randomized} FNPW mechanisms (either FNPW in expectation or
+universal FNPW)? In particular, does randomized FNPW suffer a
+near-linear $\widetilde{\Omega}(m)$ lower bound on general
+single-minded profiles, or can a randomized FNPW mechanism achieve
+sublinear approximation?
+\end{enumerate}
+\end{question}
+
+\begin{question}[Universal truthfulness vs.\ truthfulness in expectation]
+\label{q:tie}
+The cover inequality in the main paper applies to \emph{universally
+truthful} mechanisms, where realized critical prices exist pointwise.
+What is the exact characterization of FNP in expectation for general
+\emph{truthful-in-expectation} mechanisms, and can relaxing universal
+truthfulness to truthfulness in expectation improve worst-case welfare?
+\end{question}
+
+\begin{question}[Universal FNP vs.\ FNP in expectation]
+\label{q:univ-fnp}
+A randomized mechanism is \emph{universally FNP} if it is a
+distribution over deterministic FNP mechanisms (not necessarily
+individually symmetric across goods). While every symmetric
+deterministic FNP mechanism has $\rho(\mathcal M)\le 2/(m+1)$,
+randomizing over asymmetric deterministic FNP mechanisms already
+achieves $\Omega(1)$ welfare on star profiles
+(Proposition~\ref{prop:del-star}). What is the optimal worst-case
+welfare approximation ratio of universally FNP mechanisms on general
+single-minded profiles?
+\end{question}
+
+\begin{question}[Other valuation classes and a general theory of FNP welfare]
+\label{q:general-val}
+What happens beyond single-minded bidders---for \emph{submodular},
+\emph{supermodular}, \emph{XOR}, \emph{XOS}, \emph{subadditive}, or
+\emph{gross-substitutes} valuations? While VCG is already FNP under
+gross substitutes (where surplus is concave across bidders), even
+submodular valuations can break VCG. Can we develop a systematic
+theory characterizing when a valuation domain admits ``good''
+(e.g., constant, polylogarithmic, or sublinear-approximation)
+deterministic or randomized FNP mechanisms, and how our reserve-greedy
+and physical-thinning ideas extend to these classes (e.g., via
+single-minded decomposition \cite{zhao2014single})?
+\end{question}
+
+\begin{question}[Generalizing the construction to other market settings]
+\label{q:other-markets}
+Can our reserve-greedy and physical-thinning mechanisms be adapted to
+other economic and allocation contexts where Sybil attacks arise?
+Natural targets include:
+\begin{itemize}
+\item \emph{Divisible goods} (e.g., Fisher markets, fractional
+allocations, or bandwidth/compute sharing, where physical thinning
+corresponds to randomly scaling down supply or rationing capacity);
+\item \emph{Structured combinatorial settings} such as \emph{land
+auctions} (where desired bundles are contiguous geometric regions),
+spectrum auctions, or scheduling/interval packing, where the conflict
+graph has bounded geometry or low inductive independence number and
+may admit much stronger welfare guarantees than $O(\sqrt{m}\log m)$.
+\end{itemize}
+\end{question}
+
+%======================================================================
+\section{Solutions and Partial Results}
+\label{sec:solutions}
+%======================================================================
+
+%----------------------------------------------------------------------
+\subsection{Solution to Question~\ref{q:fnpw}(a): Tight \texorpdfstring{$1/m$}{1/m} Bound for Deterministic FNPW}
+\label{sec:det-fnpw}
+%----------------------------------------------------------------------
+
+Under FNPW, a bidder can submit its truthful report $(S,v)$ alongside
+any finite profile $E'$ of decoy Sybils and then withdraw all Sybils in
+$E'$. This immediately implies \emph{competition monotonicity}: adding
+external reports can never increase a bidder's expected utility.
+
+\begin{lemma}[Competition monotonicity under FNPW]
+\label{lem:cm}
+Let $\mathcal M$ be any (deterministic or randomized) mechanism that is
+FNPW in expectation. Then for every true type $(S,v)$ and finite
+external profiles $E,E'$,
+\begin{equation}\label{eq:cm}
+U_i\bigl((S,v),\,E\cup E'\bigr)\le U_i\bigl((S,v),\,E\bigr).
+\end{equation}
+If $\mathcal M$ is deterministic, DSIC, IR, and NPT, then its critical
+prices satisfy $c_{i,E\cup E'}(S)\ge c_{i,E}(S)$ for all $i,S,E,E'$.
+\end{lemma}
+
+\begin{proof}
+Consider a bidder of true type $(S,v)$ facing $E$ who submits
+$\hat\theta_A=((S,v),E')$ under identities $A=\{i\}\cup A'$, and after
+the realization always withdraws $A'$ (choosing $B=\{i\}$ whenever the
+realized utility of $i$ is nonnegative, or simply $B=\{i\}$ always).
+The resulting expected utility is at least
+$\E[u_i((S,v);((S,v),E\cup E'))]=U_i((S,v),E\cup E')$. By FNPW in
+expectation, this cannot exceed $U_i((S,v),E)$, giving~\eqref{eq:cm}.
+In the deterministic case,
+$c_{i,E}(S)=\inf\{v\ge0:U_i((S,v),E)>0\}$, so~\eqref{eq:cm} directly
+implies $c_{i,E\cup E'}(S)\ge c_{i,E}(S)$.
+\end{proof}
+
+For deterministic FNPW mechanisms, competition monotonicity replaces
+half-price persistence and tightens the threshold from $t/2$ all the
+way to $t$, dropping the optimal worst-case welfare fraction from
+$2/(m+1)$ to $1/m$ (without imposing independence of irrelevant goods).
+
+\begin{theorem}[Tight bound for deterministic FNPW without IIG]
+\label{thm:det-fnpw}
+Every deterministic, feasible, ex-post IR, NPT, DSIC, anonymous in
+utilities, and symmetric-across-goods mechanism satisfying FNPW obeys
+\[
+\rho(\mathcal M)\le\frac{1}{m}.
+\]
+Moreover, this bound is tight: the grand-bundle second-price auction
+(which allocates $M$ to a highest bidder at the second-highest bid,
+ignoring target bundles) satisfies all of the above properties and
+attains $\rho(\mathcal M)=1/m$.
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound.} The claim is trivial if $\rho(\mathcal M)=0$ or
+$m=1$, so assume $\rho(\mathcal M)>0$ and $m\ge2$. Because the
+mechanism is deterministic, DSIC, IR, NPT, anonymous in utilities, and
+symmetric across goods, it admits a common bidder-anonymous
+critical-price menu $c_E(S)$ with $c_{\sigma E}(\sigma(S))=c_E(S)$, and
+every critical price is finite (since $\rho(\mathcal M)>0$). Write
+$H_h=(M,h)$ and $t(h)=c_{\{H_h\}}(\{g\})$. By the same grid argument as
+in the main paper (which uses only $\rho(\mathcal M)>0$), $0<t(h)<\infty$
+for all $h>0$, and for every $\eps>0$ there exist $h<h'$ in $[1,2]$
+such that $t(h')\le(1+\eps)t(h)$.
+
+Set $t=t(h)$, $t'=t(h')$, and $\bar t=\max\{t,t'\}\le(1+\eps)t$. Choose
+$a>\bar t$ and $0<\lambda<t$, and form the star profile
+\[
+\theta^\star=\bigl\{H_h,\,(\{1\},a)\bigr\}\cup L,
+\qquad
+L=\bigl\{(\{g\},\lambda):g=2,\ldots,m\bigr\}.
+\]
+Because $a>t'$, the singleton $(\{1\},a)$ strictly wins against
+$H_{h'}$; thus $H_{h'}$ loses and $c_{\{(\{1\},a)\}}(M)\ge h'>h$. By
+Lemma~\ref{lem:cm},
+\[
+c_{\{(\{1\},a)\}\cup L}(M)\ge c_{\{(\{1\},a)\}}(M)>h,
+\]
+so $H_h$ loses at $\theta^\star$. Likewise, for every
+$g\in\{2,\ldots,m\}$, Lemma~\ref{lem:cm} yields
+\[
+c_{\theta^\star\setminus\{(\{g\},\lambda)\}}(\{g\})
+\ge c_{\{H_h\}}(\{g\})=t>\lambda,
+\]
+so every low singleton $(\{g\},\lambda)$ loses at $\theta^\star$. Since
+$\rho(\mathcal M)>0$ and $\OPT(\theta^\star)>0$, the high singleton
+$(\{1\},a)$ must win. Therefore $\SW_{\mathcal M}(\theta^\star)=a$ and
+$\OPT(\theta^\star)\ge a+(m-1)\lambda$, giving
+\[
+\rho(\mathcal M)\le\frac{a}{a+(m-1)\lambda}.
+\]
+Letting $a\downarrow\bar t$, $\lambda\uparrow t$, and $\eps\downarrow0$
+yields $\rho(\mathcal M)\le 1/m$.
+
+\emph{Tightness.} Consider the grand-bundle second-price auction, which
+allocates $M$ to a bidder with maximum reported value $b_{i^*}$ (with
+arbitrary deterministic tie-breaking) and charges
+$P_{i^*}=\max_{j\ne i^*}b_j$ (and $0$ to all other bidders). Every
+target $S_i\subseteq M$ is satisfied whenever $i$ receives $M$, and
+$c_E(S)=\max_{e\in E}b_e$ is independent of $S$ and bidder identity, so
+the mechanism is feasible, DSIC, ex-post IR, NPT, anonymous in
+utilities, and symmetric across goods. For FNPW, under any Sybil family
+$\hat\theta_A$, at most one Sybil $j^*\in A$ receives $M$, and its
+payment is at least $\max_{e\in E}b_e=c_E(S)$; keeping $j^*$ yields at
+most $v-c_E(S)$ and withdrawing yields $0$, so realized utility never
+exceeds $\max\{0,v-c_E(S)\}$. Finally, on any profile $\theta$, any
+feasible packing contains at most $m$ bidders (since targets are
+nonempty and disjoint), so $\OPT(\theta)\le m\max_i v_i=m\,\SW(\theta)$,
+giving $\rho(\mathcal M)\ge 1/m$.
+\end{proof}
+
+%----------------------------------------------------------------------
+\subsection{Partial Results on Question~\ref{q:fnpw}(b): Randomized FNPW}
+\label{sec:rand-fnpw}
+%----------------------------------------------------------------------
+
+A natural first attempt to prove an $\Omega(m)$ lower bound for
+randomized FNPW would be to lift Theorem~\ref{thm:det-fnpw} on star
+profiles. Surprisingly, star profiles \emph{cannot} give a superconstant
+lower bound for randomized FNPW: even a \emph{universally} FNPW
+mechanism achieves constant welfare on all star profiles.
+
+\begin{definition}[Unscaled good deletion with strict local maximum]
+\label{def:mdel}
+Let $\mathcal D$ be a probability distribution over subsets
+$\widetilde M\subseteq M$. Given reports $(S_i,b_i)_{i\in N}$, the
+mechanism $\mathcal M_{\mathrm{del}}(\mathcal D)$ draws
+$\widetilde M\sim\mathcal D$ and a uniformly random priority order
+$\omega$ on $N$ independently of the reports, discards every report
+with $S_i\not\subseteq\widetilde M$, and serves each surviving report
+$i$ ($S_i\subseteq\widetilde M$) if and only if for every other
+surviving report $j\ne i$ with $S_j\cap S_i\ne\varnothing$, either
+$b_i>b_j$ or ($b_i=b_j$ and $i\succ_\omega j$). A served bidder $i$
+receives $S_i$ and pays
+\[
+P_i=\max\bigl\{b_j : j\ne i,\ S_j\subseteq\widetilde M,\ S_j\cap S_i\ne\varnothing\bigr\}
+\]
+(with $\max\varnothing=0$); unserved bidders receive nothing and pay
+zero.
+\end{definition}
+
+\begin{proposition}[Universal FNPW of $\mathcal M_{\mathrm{del}}(\mathcal D)$]
+\label{prop:del-fnpw}
+For every distribution $\mathcal D$ over $2^M$, the mechanism
+$\mathcal M_{\mathrm{del}}(\mathcal D)$ is ex-post feasible,
+universally truthful, ex-post IR, NPT, and \emph{universally FNPW}
+(FNPW in every realization of $(\widetilde M,\omega)$). If $\mathcal D$
+is invariant under permutations of $M$, the mechanism is also anonymous
+in utilities and symmetric across goods.
+\end{proposition}
+
+\begin{proof}
+Fix any realization $(\widetilde M,\omega)$. Two intersecting surviving
+reports cannot both beat each other in value or under $\omega$, so the
+allocation is feasible; payments are clearly nonnegative. Against an
+external profile $E$, a report $(R,b)$ has critical price
+\[
+c^{\widetilde M}_E(R)=
+\begin{cases}
+\max\bigl\{b_e : e\in E,\ S_e\subseteq\widetilde M,\ S_e\cap R\ne\varnothing\bigr\}
+& \text{if } R\subseteq\widetilde M,\\
++\infty & \text{otherwise,}
+\end{cases}
+\]
+which is independent of $b$ and nondecreasing in $R$, giving DSIC and
+ex-post IR in every realization (with truthful utility
+$\max\{0,v-c^{\widetilde M}_E(S)\}$).
+
+For universal FNPW, fix true type $(S,v)$, external profile $E$, Sybil
+family $\hat\theta_A$, and any subset $B\subseteq A$ of served Sybils
+whose targets cover $S$. Since every $j\in B$ is served,
+$S\subseteq\bigcup_{j\in B}S_j\subseteq\widetilde M$. If
+$c^{\widetilde M}_E(S)=0$, then $v-\sum_{j\in B}P_j\le v$. Otherwise
+let $e^*\in E$ attain $c^{\widetilde M}_E(S)=b_{e^*}$ (so
+$S_{e^*}\subseteq\widetilde M$ and $S_{e^*}\cap S\ne\varnothing$).
+Because $S\subseteq\bigcup_{j\in B}S_j$, some $j^*\in B$ satisfies
+$S_{j^*}\cap S_{e^*}\ne\varnothing$; hence $P_{j^*}\ge b_{e^*}$ and
+\[
+v-\sum_{j\in B}P_j\le v-P_{j^*}\le v-c^{\widetilde M}_E(S)
+\le\max\bigl\{0,\,v-c^{\widetilde M}_E(S)\bigr\}.
+\]
+Taking the maximum over $B\subseteq A$ proves FNPW for every
+realization $(\widetilde M,\omega)$.
+\end{proof}
+
+\begin{proposition}[Constant welfare on star profiles]
+\label{prop:del-star}
+Let $\mathcal D_{\mathrm{star}}$ choose $\widetilde M=M$ with
+probability $1/2$, and otherwise retain each good independently with
+probability $1/2$. For every $m\ge2$ and every star profile $\theta$
+(where $|S_i|\in\{1,m\}$ for all $i\in N$),
+\[
+\E\bigl[\SW_{\mathcal M_{\mathrm{del}}(\mathcal D_{\mathrm{star}})}(\theta)\bigr]
+\ge\frac{1}{8}\,\OPT(\theta).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $H=\max\{v_i:S_i=M\}$ and $B_g=\max\{v_i:S_i=\{g\}\}$ (with
+$\max\varnothing=0$), so $\OPT(\theta)=\max\{H,\sum_{g=1}^m B_g\}$.
+When $\widetilde M=M$ (probability $1/2$), the bidder with maximum value
+(breaking ties by $\omega$) beats every conflicting report and wins,
+yielding welfare at least $\max\{H,\max_g B_g\}\ge H$. In the i.i.d.\
+branch (probability $1/2$), for any good $g\in M$, whenever
+$g\in\widetilde M$ and $\widetilde M\ne M$, all grand-bundle bids are
+discarded and a highest singleton on $g$ wins $B_g$. Because
+$\Pr[g\in\widetilde M\text{ and }\widetilde M\ne M]=1/2-2^{-m}\ge1/4$
+for $m\ge2$, linearity of expectation gives
+\[
+\E\bigl[\SW_{\mathcal M_{\mathrm{del}}(\mathcal D_{\mathrm{star}})}(\theta)\bigr]
+\ge\frac{1}{2}H+\frac{1}{2}\cdot\frac{1}{4}\sum_{g=1}^m B_g
+\ge\frac{1}{8}\max\Bigl\{H,\sum_{g=1}^m B_g\Bigr\}
+=\frac{1}{8}\OPT(\theta).
+\qedhere
+\]
+\end{proof}
+
+On \emph{general} single-minded profiles, however, any i.i.d.\
+good-deletion version of $\mathcal M_{\mathrm{del}}$ suffers an
+almost-linear $\Omega(m/\log^2 m)$ approximation ratio via a
+\emph{multi-hub} conflict instance.
+
+\begin{proposition}[Near-linear lower bound for i.i.d.\ $\mathcal M_{\mathrm{del}}$]
+\label{prop:del-hub}
+Let $\mathcal D$ be any mixture of i.i.d.\ Bernoulli retention laws on
+$M$ (i.e., draw $p\in[0,1]$ from an arbitrary law independent of the
+reports, then retain each good independently with probability $p$).
+Then for all $m\ge 120$,
+\[
+\frac{1}{\rho\bigl(\mathcal M_{\mathrm{del}}(\mathcal D)\bigr)}
+=\Omega\!\left(\frac{m}{\log^2 m}\right).
+\]
+\end{proposition}
+
+\begin{proof}
+Set $r=\lceil 2\ln m\rceil$, $k=10r$, and
+$s=\lfloor(m-r)/k\rfloor$ (for $m\ge 120$, $s\ge1$ and
+$s=\Theta(m/\log m)$). Pick $r$ hub goods $H=\{h_1,\ldots,h_r\}\subseteq M$
+and $s$ pairwise disjoint bundles $S_1,\ldots,S_s\subseteq M\setminus H$,
+each of size $|S_i|=k$, with a designated representative $g_i\in S_i$.
+Consider the profile $\theta_{\mathrm{MH}}$ consisting of:
+\begin{itemize}
+\item $s$ optimal bidders of types $(S_i,1)$ for $i\in[s]$;
+\item $sr$ blocker bidders of types $(\{g_i,h\},2)$ for all $i\in[s]$
+and $h\in H$.
+\end{itemize}
+Clearly $\OPT(\theta_{\mathrm{MH}})\ge s$ (by serving $S_1,\ldots,S_s$).
+Fix any $p\in[0,1]$. In any realization of $\widetilde M$:
+\begin{enumerate}
+\item Every blocker uses a good in $H$, so feasibility permits at most
+$r$ blockers to win, contributing welfare at most $2r$.
+\item An optimal bidder $(S_i,1)$ can win only if
+$S_i\subseteq\widetilde M$ and $H\cap\widetilde M=\varnothing$ (if any
+$h\in H$ survives alongside $S_i$, then $\{g_i,h\}\subseteq\widetilde M$
+and the blocker $(\{g_i,h\},2)$ strictly outbids $(S_i,1)$).
+\end{enumerate}
+Because $S_i$ and $H$ are disjoint, for every $p\in[0,1]$ we have
+\begin{align*}
+\Pr\bigl[S_i\subseteq\widetilde M\text{ and }H\cap\widetilde M=\varnothing\bigr]
+&=p^k(1-p)^r
+\le\left(\frac{k}{k+r}\right)^k\left(\frac{r}{k+r}\right)^r \\
+&\le\left(\frac{r}{k}\right)^r
+=10^{-r}
+\le m^{-2\ln 10}
+<\frac{1}{m^4},
+\end{align*}
+where the first inequality maximizes $p^k(1-p)^r$ at $p=k/(k+r)$.
+Summing over $i\in[s]$ and averaging over any law of $p$ yields
+\[
+\E\bigl[\SW_{\mathcal M_{\mathrm{del}}(\mathcal D)}(\theta_{\mathrm{MH}})\bigr]
+\le 2r+\frac{s}{m^4}
+\le 2r+1
+=O(\log m),
+\]
+so
+$\OPT(\theta_{\mathrm{MH}})/\E[\SW_{\mathcal M_{\mathrm{del}}(\mathcal D)}(\theta_{\mathrm{MH}})]
+\ge s/(2r+1)=\Omega(m/\log^2 m)$.
+\end{proof}
+
+\begin{remark}[Tools toward a general randomized FNPW lower bound]
+For an \emph{arbitrary} randomized mechanism $\mathcal M$ that is FNPW
+in expectation, two general inequalities constrain its allocations:
+\begin{enumerate}
+\item \emph{Service-probability monotonicity:} By Myerson's lemma
+($U_i((S,v),E)=\int_0^v x_E(S,z)\,dz$) and Lemma~\ref{lem:cm}, for
+every $(S,v)$ and profiles $E,E'$,
+\[
+v\,x_{E\cup E'}(S,v)
+\le \int_v^{2v} x_{E\cup E'}(S,z)\,dz
+\le U_i\bigl((S,2v),\,E\cup E'\bigr)
+\le U_i\bigl((S,2v),\,E\bigr)
+\le 2v\,x_E(S,2v),
+\]
+so $x_{E\cup E'}(S,v)\le 2\,x_E(S,2v)$.
+\item \emph{Stochastic-dominance cover inequality:} If $\mathcal M$ is
+universally truthful, ex-post IR, NPT, and FNPW in expectation, then
+withdrawing all Sybils whenever $S$ is not covered (or total payment
+exceeds $v$) yields, for every $i,S,E,\hat\theta_A$, and every $v\ge0$,
+\[
+\E\bigl[\max\{0,v-c_{i,E}(S)\}\bigr]
+\ge
+\E\Bigl[\mathbf{1}\Bigl\{S\subseteq\bigcup_{j\in A}X_j(\hat\theta_A,E)\Bigr\}
+\max\Bigl\{0,\,v-\sum_{j\in D}c_{j,E\cup\hat\theta_{A\setminus\{j\}}}(S_j)\Bigr\}\Bigr],
+\]
+or equivalently (by Tonelli's theorem),
+\[
+\int_0^v \Pr\bigl[c_{i,E}(S)\le t\bigr]\,dt
+\ge
+\int_0^v \Pr\Bigl[S\subseteq\bigcup_{j\in A}X_j(\hat\theta_A,E),\;
+\sum_{j\in D}c_{j,E\cup\hat\theta_{A\setminus\{j\}}}(S_j)\le t\Bigr]\,dt
+\qquad\forall v\ge0.
+\]
+\end{enumerate}
+A promising route to proving an $\widetilde{\Omega}(m)$ lower bound for
+all symmetric randomized FNPW mechanisms is to combine these two
+inequalities on a symmetrized (regular-hypergraph) version of the
+multi-hub construction so that no mechanism can distinguish hub goods
+from non-hub goods.
+\end{remark}
+
+%----------------------------------------------------------------------
+\subsection{Solution to the Characterization Part of Question~\ref{q:tie}: FNP in Expectation Without Universal Truthfulness}
+\label{sec:quantile-cover}
+%----------------------------------------------------------------------
+
+In the main paper, the cover inequality uses realized random critical
+prices and therefore assumes universal truthfulness. For an arbitrary
+\emph{truthful-in-expectation} mechanism, FNP in expectation admits an
+exact characterization via Legendre--Fenchel duality on the expected
+allocation curve.
+
+\begin{proposition}[Quantile cover inequality]
+\label{prop:quantile-cover}
+Let $\mathcal M$ be truthful in expectation, IR in expectation, and
+NPT. For any bidder $i$, target $S\subseteq M$, and external profile
+$E$, let $x_{i,E}(S,v)=\Pr[S\subseteq X_i((S,v),E)]$ and define its
+quantile inverse
+\[
+q_{i,E}(S;u):=\inf\bigl\{v\ge0 : x_{i,E}(S,v)\ge u\bigr\},
+\qquad u\in(0,1]
+\]
+(with $\inf\varnothing=+\infty$). Then $\mathcal M$ is
+false-name-proof in expectation if and only if for every $i$, $S$, $E$,
+and finite Sybil family $\hat\theta_A$, writing
+$p_A:=\Pr\bigl[S\subseteq\bigcup_{j\in A}X_j(\hat\theta_A,E)\bigr]$,
+\begin{equation}\label{eq:quantile-cover}
+\sum_{j\in A}\pi_j(\hat\theta_A,E)
+\ge
+\int_0^{p_A} q_{i,E}(S;u)\,du.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix $i$, $S$, and $E$, and abbreviate $x(v)=x_{i,E}(S,v)$ and
+$q(u)=q_{i,E}(S;u)$. By Myerson's lemma for single-parameter
+truthfulness in expectation (together with IR in expectation and NPT,
+which force $U_i((S,0),E)=0$), $x$ is nondecreasing in $[0,1]$ and
+$U_i((S,v),E)=\int_0^v x(z)\,dz$ for every $v\ge0$. For a fixed Sybil
+family $\hat\theta_A$, the FNP-in-expectation inequality
+$U_i((S,v),E)\ge v\,p_A-\sum_{j\in A}\pi_j(\hat\theta_A,E)$ holds for
+all $v\ge0$ if and only if
+\[
+\sum_{j\in A}\pi_j(\hat\theta_A,E)
+\ge\sup_{v\ge0}\Bigl(v\,p_A-\int_0^v x(z)\,dz\Bigr).
+\]
+It therefore suffices to verify that
+$\sup_{v\ge0}\bigl(v\,p-\int_0^v x(z)\,dz\bigr)=\int_0^p q(u)\,du$ for
+every $p\in[0,1]$.
+
+By Fubini's theorem and the monotonicity of $x$ (which implies
+$u\le x(z)\iff z\ge q(u)$ for Lebesgue-almost every $z\ge0$),
+\[
+\int_0^v x(z)\,dz
+=\int_0^v\int_0^1\mathbf{1}\{u\le x(z)\}\,du\,dz
+=\int_0^1\max\{0,\,v-q(u)\}\,du.
+\]
+Hence, for every $v\ge0$,
+\begin{align*}
+v\,p-\int_0^v x(z)\,dz
+&=\int_0^p v\,du-\int_0^1\max\{0,\,v-q(u)\}\,du \\
+&\le\int_0^p\bigl(v-\max\{0,\,v-q(u)\}\bigr)\,du
+=\int_0^p\min\{v,\,q(u)\}\,du
+\le\int_0^p q(u)\,du.
+\end{align*}
+For the reverse inequality, if $v_0:=q(p)<\infty$, then $q(u)\le v_0$
+for all $u<p$ and $q(u)\ge v_0$ for all $u>p$, so both inequalities
+above hold with equality at $v=v_0$. If $q(p)=+\infty$, then $x(z)<p$
+for all $z\ge0$, so $q(u)=+\infty$ for all $u>p$; hence
+$\int_p^1\max\{0,v-q(u)\}\,du=0$ for every $v\ge0$, and
+$v\,p-\int_0^v x(z)\,dz=\int_0^p\min\{v,q(u)\}\,du\uparrow\int_0^p q(u)\,du$
+as $v\to\infty$ by monotone convergence.
+\end{proof}
+
+\begin{remark}[Relation to the coupled cover inequality in the main paper]
+When $\mathcal M$ is universally truthful with random critical price
+$c=c_{i,E}(S)$, we have $x(v)=\Pr[c<v]$ (up to ties), so $q(u)$ is the
+$u$-quantile of $c$. By the Hardy--Littlewood rearrangement inequality,
+$\int_0^{p_A}q(u)\,du$ is the minimum possible value of
+$\E[\mathbf{1}\{A'\}\,c]$ over all events $A'$ of probability $p_A$.
+Thus
+\[
+\int_0^{p_A}q_{i,E}(S;u)\,du
+\le
+\E\Bigl[\mathbf{1}\Bigl\{S\subseteq\bigcup_{j\in A}X_j(\hat\theta_A,E)\Bigr\}\,c_{i,E}(S)\Bigr],
+\]
+showing directly why the coupled cover inequality of the main paper is
+sufficient (and in general strictly stronger than necessary) for FNP in
+expectation.
+\end{remark}
+
+%======================================================================
+\begin{thebibliography}{9}
+
+\bibitem{guo2010fnpw}
+M.~Guo and V.~Conitzer.
+False-name-proofness with bid withdrawal.
+In \emph{Proceedings of the 9th International Conference on Autonomous
+Agents and Multiagent Systems (AAMAS)}, pages 1475--1476, 2010.
+Full version: arXiv:1208.6501, 2012.
+
+\bibitem{zhao2014single}
+D.~Zhao, S.~Luo, T.~Todo, and M.~Yokoo.
+False-name-proof combinatorial auction design via single-minded
+decomposition.
+In \emph{Proceedings of the 21st European Conference on Artificial
+Intelligence (ECAI)}, pages 945--950, 2014.
+
+\end{thebibliography}
+
+\end{document}
