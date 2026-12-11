@@ -30,14 +30,14 @@
 \setcitestyle{authoryear}
 
 % Title. Note the optional short title for running heads. In the interest of anonymization, please do not include any acknowledgements.
-\title{On false-name proof combinatorial auctions}
+\title{On false-name-proof combinatorial auctions}
 
 % Anonymized submission.
 \author{}
 
 % Abstract. Note that this must come before \maketitle.
 \begin{abstract}
-Iwasaki et al. \cite{iwasaki2010worst} show that, under anonymity, symmetry across goods, and independence of irrelevant goods (IIG), the optimal worst-case welfare approximation ratio of deterministic false-name-proof combinatorial auctions with single-minded bidders is $(m+1)/2$, where $m$ is the number of goods. In this paper, we make two contributions. First, we show that this bound continues to hold without the IIG assumption. Second, we show that allowing randomization substantially improves worst-case welfare. Specifically, we construct a randomized mechanism that is false-name-proof in expectation, runs in polynomial time, and achieves a worst-case welfare approximation ratio of $O(\sqrt{m}\log m)$. Our mechanism incurs only an additional $O(\log m)$ factor in welfare approximation compared to the classical greedy algorithm, showing that randomization makes false-name-proofness compatible with computational efficiency.
+\citet{iwasaki2010worst} show that, under anonymity, symmetry across goods, and independence of irrelevant goods (IIG), the optimal worst-case welfare approximation ratio of deterministic false-name-proof combinatorial auctions with single-minded bidders is $(m+1)/2$, where $m$ is the number of goods. In this paper, we make two contributions. First, we show that this bound continues to hold without the IIG assumption. Second, we show that allowing randomization substantially improves worst-case welfare. Specifically, we construct a randomized mechanism that is false-name-proof in expectation, runs in polynomial time, and achieves a worst-case welfare approximation ratio of $O(\sqrt{m}\log m)$. Our mechanism incurs only an additional $O(\log m)$ factor in welfare approximation compared to the classical greedy algorithm, showing that randomization makes false-name-proofness compatible with computational efficiency.
 \end{abstract}
 
 \begin{document}
@@ -169,7 +169,8 @@ identities may submit identical reports. Creating identities
 is costless, and there is no bound on their number. We allow
 $A=\varnothing$, representing nonparticipation, with empty unions
 and sums interpreted as $\varnothing$ and zero. All submitted identities remain in the profile and all assessed
-payments must be paid (we do not allow bid withdrawal). Observe
+payments must be paid; that is, bids are binding and we do not allow
+bid withdrawal \citep{guo2010false}. Observe
 that restricting to $|A|=1$ corresponds to single-identity
 misreporting, i.e., truthfulness, while $A=\varnothing$ yields
 $U_i(\theta_i,E)\ge0$, i.e., IR in expectation. Thus
@@ -282,34 +283,40 @@ $\mathrm{SW}_{\mathcal M}(\theta)=\sum_{i\in N}v_i(X_i(\theta))$,
 with expectation $\sum_{i\in N}v_i x_i(\theta)$, and optimal
 welfare is
 $\mathrm{OPT}(\theta)=\max_{A\text{ feasible}}\sum_{i\in N}v_i(A_i)$.
-For a fixed number $m$ of goods, we define the
-\emph{worst-case welfare fraction}\footnote{Its reciprocal is
-the usual worst-case welfare approximation ratio, with
-$1/0=+\infty$.} by the following infimum over all finite
-populations and type profiles on $m$ goods, taking the
-expectation over the mechanism's randomness at each fixed
-profile:
+For $\alpha\ge1$, a mechanism $\mathcal M$ is an
+\emph{$\alpha$-approximation} (to optimal welfare) if
+$\mathrm{OPT}(\theta)\le\alpha\,\mathbb{E}[\mathrm{SW}_{\mathcal M}(\theta)]$
+for every finite population and type profile $\theta$ on $m$ goods.
+Equivalently, for a fixed number $m$ of goods, we define the
+\emph{worst-case welfare approximation ratio}\footnote{\citet{iwasaki2010worst}
+work with the reciprocal quantity
+$\inf_{\theta:\,\mathrm{OPT}(\theta)>0}
+\mathbb{E}[\mathrm{SW}_{\mathcal M}(\theta)]/\mathrm{OPT}(\theta)\in[0,1]$,
+which they call the \emph{worst-case efficiency ratio}; their
+bound $2/(m+1)$ thus corresponds to $(m+1)/2$ here.}
+by the supremum over all finite populations and type profiles on
+$m$ goods, taking the expectation over the mechanism's randomness
+at each fixed profile:
 \[
 \rho(\mathcal M)
 =
-\inf_{\theta:\,\mathrm{OPT}(\theta)>0}
-\frac{\mathbb{E}[\mathrm{SW}_{\mathcal M}(\theta)]}
-     {\mathrm{OPT}(\theta)}.
+\sup_{\theta:\,\mathrm{OPT}(\theta)>0}
+\frac{\mathrm{OPT}(\theta)}
+     {\mathbb{E}[\mathrm{SW}_{\mathcal M}(\theta)]}
+\in[1,\infty],
 \]
+with $c/0=+\infty$ for $c>0$, so that $\mathcal M$ is an
+$\alpha$-approximation if and only if $\rho(\mathcal M)\le\alpha$.
 \section{Worst-case welfare of deterministic mechanisms}
 \label{sec:deterministic}
 
 Throughout this section, the mechanism is deterministic, feasible,
 ex-post IR and NPT, DSIC, FNP, anonymous in utilities,
-and symmetric across goods.  It is defined for every finite
-population and therefore admits a common bidder-anonymous
+and symmetric across goods, and hence admits a bidder-anonymous
 critical-price menu $c_E(S)$ satisfying
-$c_{\sigma E}(\sigma(S))=c_E(S)$ (Section~\ref{sec:model}).  Thus
-bids strictly above $c_E(S)$ are served, bids strictly below it
-are not served, and a winner pays $c_E(S)$; behavior at equality
-is fixed by the tie rule.  Unlike \citet{iwasaki2010worst}, in the
-following we do not impose additional structural assumptions such as
-\emph{independence of irrelevant goods} (IIG)
+$c_{\sigma E}(\sigma(S))=c_E(S)$ (Section~\ref{sec:model}).  Unlike
+\citet{iwasaki2010worst}, we do not impose additional structural
+assumptions such as \emph{independence of irrelevant goods} (IIG)
 \citep[Definition~2]{iwasaki2010worst}, which requires that a bidder
 winning the grand bundle at a sufficiently large value continues to
 win the enlarged grand bundle when a new good is added only to its
@@ -317,7 +324,7 @@ target.
 
 \begin{lemma}
 \label{lem:finite-prices}
-If $\rho(\mathcal M)>0$, then $c_E(S)<\infty$ for every external
+If $\rho(\mathcal M)<\infty$, then $c_E(S)<\infty$ for every external
 profile $E$ and nonempty target $S\subseteq M$.
 \end{lemma}
 
@@ -325,21 +332,17 @@ profile $E$ and nonempty target $S\subseteq M$.
 If $c_E(S)=\infty$, then a bidder with target $S$ loses against $E$
 at every finite value $v>0$.  On the profile $((S,v),E)$, the
 mechanism's welfare is at most $\OPT(E)$, whereas the optimal welfare
-is at least $v$.  Sending $v\to\infty$ forces $\rho(\mathcal M)=0$,
-contradicting $\rho(\mathcal M)>0$.
+is at least $v$.  Sending $v\to\infty$ forces
+$\rho(\mathcal M)=\infty$, contradicting $\rho(\mathcal M)<\infty$.
 \end{proof}
 
-Under bidder anonymity, the cover inequality of
-Proposition~\ref{prop:cover}(b) states that for any external
-profile $E$, true target $S$, and finite false-name family
-$\hat\theta_A$ with winning Sybils $D\subseteq A$, whenever
-$S\subseteq\bigcup_{j\in A}X_j(\hat\theta_A,E)$ we have
-$c_E(S)\le\sum_{j\in D}c_{E\cup\hat\theta_{A\setminus\{j\}}}(S_j)$,
-with every losing Sybil remaining in the price context on the
-right-hand side.
+Observe that losing auxiliaries cannot lower a bundle's critical price:
+whenever $(S,y)$ wins against $E\cup L$ and every report in $L$ loses,
+applying Proposition~\ref{prop:cover}(b) to the Sybil family
+$\{(S,y)\}\cup L$ against $E$ gives $c_E(S)\le c_{E\cup L}(S)$.
 
 For $h>0$, write $H_h=(M,h)$ for the grand-bundle report of value $h$.
-Goods equivariance gives a common clean singleton price
+Symmetry across goods gives a common clean singleton price
 \[
   t(h)=c_{\{H_h\}}(\{g\}),
   \qquad g\in M.
@@ -347,8 +350,8 @@ Goods equivariance gives a common clean singleton price
 
 \begin{lemma}
 \label{lem:no-iig-flat}
-Assume $\rho(\mathcal M)>0$.  Then $0<t(h)<\infty$ for every $h>0$, and
-for every $\eps>0$ there exist $h<h'$ in $[1,2]$ such that
+Assume $\rho(\mathcal M)<\infty$.  Then $0<t(h)<\infty$ for every
+$h>0$, and for every $\eps>0$ there exist $h<h'$ in $[1,2]$ such that
 \begin{equation}
   t(h')\le(1+\eps)t(h).
   \label{eq:near-flat}
@@ -356,10 +359,12 @@ for every $\eps>0$ there exist $h<h'$ in $[1,2]$ such that
 \end{lemma}
 
 \begin{proof}
-Finiteness follows from Lemma~\ref{lem:finite-prices}.  If $t(h)=0$, then every singleton bid
-$\delta>0$ strictly wins against $H_h$.  Feasibility forces the grand-bundle
-bidder to lose, so the welfare ratio on this two-bidder profile is at most
-$\delta/h$.  Letting $\delta\downarrow0$ contradicts positivity.
+Finiteness follows from Lemma~\ref{lem:finite-prices}.  If $t(h)=0$,
+then every singleton bid $\delta>0$ strictly wins against $H_h$.
+Feasibility forces the grand-bundle bidder to lose, so on this
+two-bidder profile the mechanism's welfare is $\delta$ while optimal
+welfare is at least $h$, giving $\rho(\mathcal M)\ge h/\delta$.
+Letting $\delta\downarrow0$ contradicts $\rho(\mathcal M)<\infty$.
 
 For the second claim, fix an integer $\ell\ge1$ and consider the grid
 points $1+s/\ell$, $s=0,\ldots,\ell$.  If every adjacent pair satisfied
@@ -403,7 +408,7 @@ low report $(\{g'\},\lambda)\in L$ both win.  Put
 Because the low report wins, $\gamma\le\lambda<y$.  Raise its bid from
 $\lambda$ to $y$.
 Its own critical price remains $\gamma$, so it still wins.  Swapping goods
-$g$ and $g'$ fixes $H_h$ and every report in $L'$; goods equivariance
+$g$ and $g'$ fixes $H_h$ and every report in $L'$; symmetry across goods
 therefore gives
 \[
   c_{\{H_h,(\{g'\},y)\}\cup L'}(\{g\})=\gamma.
@@ -422,34 +427,24 @@ inequality and the induction hypothesis imply
 a contradiction.  Hence a high singleton has no low co-winner.
 
 If $c_{\{H_h\}\cup L}(\{g\})=\infty$, then \eqref{eq:no-iig-half} holds
-trivially.  Otherwise choose
-\[
-  y>\max\{\lambda,c_{\{H_h\}\cup L}(\{g\})\}.
-\]
-The high singleton wins, and the statement just proved makes every report in
-$L$ lose.  Regard the principal and the reports in $L$ as one false-name
-family against $H_h$.  Only the principal pays, so
-Proposition~\ref{prop:cover}(b) gives
-\[
-  t=c_{\{H_h\}}(\{g\})
-  \le c_{\{H_h\}\cup L}(\{g\}).
-\]
-This proves the price bound and completes the induction.
+trivially.  Otherwise choose $y>\max\{\lambda,c_{\{H_h\}\cup L}(\{g\})\}$;
+then $(\{g\},y)$ wins and every report in $L$ loses, so losing auxiliaries
+cannot lower the price: $t=c_{\{H_h\}}(\{g\})\le c_{\{H_h\}\cup L}(\{g\})$.
 \end{proof}
 
-\begin{theorem}[Deterministic upper bound without IIG]
+\begin{theorem}
 \label{thm:no-iig-upper}
 Every mechanism in the deterministic class above satisfies
 \[
-  \rho(\mathcal M)\le\frac{2}{m+1}.
+  \rho(\mathcal M)\ge\frac{m+1}{2}.
 \]
 The bound already holds on single-minded star profiles.
 \end{theorem}
 
 \begin{proof}
-The claim is immediate if $\rho(\mathcal M)=0$, so assume the ratio is
-positive and $m\ge2$.  Fix $\eps>0$ and choose the near-flat pair $h<h'$ from
-Lemma~\ref{lem:no-iig-flat}.  Write
+The claim is immediate if $\rho(\mathcal M)=\infty$, so assume
+$\rho(\mathcal M)<\infty$ and $m\ge2$.  Fix $\eps>0$ and choose the
+near-flat pair $h<h'$ from Lemma~\ref{lem:no-iig-flat}.  Write
 \[
   t=t(h),
   \qquad
@@ -468,13 +463,9 @@ The grand-bundle report of value $h'$ therefore loses, so
   \eta(a)\ge h'>h.
   \label{eq:reverse-slack}
 \end{equation}
-
-Singleton auxiliaries cannot lower this grand-bundle price.  Indeed, for any
-family $L$ of singleton reports, choose a grand-bundle bid above
-$c_{\{(\{1\},a)\}\cup L}(M)$, which is finite by
-Lemma~\ref{lem:finite-prices}.  The grand report wins and every
-singleton in $L$ loses.  Applying Proposition~\ref{prop:cover}(b) to this principal
-and the losing auxiliaries, against external report $(\{1\},a)$, gives
+For any family $L$ of singleton reports, a grand-bundle bid above
+$c_{\{(\{1\},a)\}\cup L}(M)$ (finite by Lemma~\ref{lem:finite-prices})
+wins and forces every report in $L$ to lose, so
 \begin{equation}
   c_{\{(\{1\},a)\}\cup L}(M)\ge\eta(a).
   \label{eq:dirty-grand-price}
@@ -504,8 +495,8 @@ first wins and the second loses.  The false-name family covers $\{g\}$ and
 pays at most $\lambda<t$,
 contradicting Proposition~\ref{prop:cover}(b).  Thus no low singleton can win when
 the high singleton loses.  Since the grand bidder already loses, this would
-leave zero welfare on a positive-value profile, contradicting the assumed
-positive ratio.  Hence $(\{1\},a)$ wins.
+leave zero welfare on a positive-value profile, contradicting
+$\rho(\mathcal M)<\infty$.  Hence $(\{1\},a)$ wins.
 
 Finally, Lemma~\ref{lem:no-iig-half} implies that none of the low singletons
 co-wins with $(\{1\},a)$.  Therefore
@@ -517,21 +508,22 @@ co-wins with $(\{1\},a)$.  Therefore
 and
 \[
   \rho(\mathcal M)
-  \le\frac{a}{a+(m-1)\lambda}.
+  \ge\frac{a+(m-1)\lambda}{a}
+  =1+\frac{(m-1)\lambda}{a}.
 \]
 Let $a\downarrow\bar t$ and $\lambda\uparrow t/2$.  Since
 $\bar t\le(1+\eps)t$,
 \[
   \rho(\mathcal M)
-  \le
-  \frac{2(1+\eps)}{2(1+\eps)+m-1}.
+  \ge
+  1+\frac{m-1}{2(1+\eps)}.
 \]
-Letting $\eps\downarrow0$ gives $2/(m+1)$.  For $m=1$, the statement reduces
-to the trivial bound $\rho\le1$.
+Letting $\eps\downarrow0$ gives $(m+1)/2$.  For $m=1$, the statement reduces
+to the trivial bound $\rho(\mathcal M)\ge1$.
 \end{proof}
 
 The bound is tight: the Adaptive Reserve Price mechanism of
-\cite{iwasaki2010worst} attains $2/(m+1)$.
+\citet{iwasaki2010worst} is an $(m+1)/2$-approximation.
 
 \section{A randomized mechanism}
 \label{sec:randomized}
@@ -544,9 +536,8 @@ expectation only requires the cover inequality to hold on average.
 \subsection{The mechanism and why it works}
 \label{sec:rand-mechanism}
 
-Our mechanism \(\mathcal M\) (Algorithm~\ref{alg:M}) randomizes,
-independently of the reports, over a small family of
-false-name-proof mechanisms
+Our mechanism \(\mathcal M\) randomizes, independently of the
+reports, over a small family of false-name-proof mechanisms
 \(\{\mathcal A_k : k\in\mathcal K\cup\{\infty\}\}\), where
 \(\mathcal K=\{1,2,4,\ldots,2^{\lfloor\log_2m\rfloor}\}\) has size
 \(|\mathcal K|=1+\lfloor\log_2m\rfloor\): with probability \(1/2\)
@@ -569,31 +560,23 @@ each report by its expected surviving value
 \(w_i=q_k(S_i)\,b_i\), runs greedy packing
 \citep{lehmann2002truth} in nonincreasing order of \(w_i\)
 (breaking ties by a uniformly random priority order \(\omega\)) to
-obtain tentative winners \(G\) and the largest rejected weight
-\(C=\max_{i\notin G}w_i\) (with \(\max\varnothing=0\)), and draws
+obtain tentative winners \(G\), the largest rejected weight
+\(C=\max_{i\notin G}w_i\) (with \(\max\varnothing=0\)), and each
+winner's greedy critical weight \(\kappa_i\) (the largest weight
+accepted without \(i\) that intersects \(S_i\)), and draws
 \(\xi\sim\operatorname{Unif}[0,1]\) and \(\widetilde M\)
 independently. Bidder \(i\) receives \(S_i\) if and only if
-\(i\in G\), \(w_i\ge\xi C\), and \(S_i\subseteq\widetilde M\).
-
-For any fixed realization of \((\omega,\xi,\widetilde M)\) with
-\(S_i\subseteq\widetilde M\), bidder \(i\) wins as soon as
-\(w_i=q_k(S_i)b_i\) exceeds both its greedy critical weight
-\(\kappa_i\) (the largest weight accepted without \(i\) that
-intersects \(S_i\)) and the reserve \(\xi C\). Because greedy
-rejects a report only when a higher-weight conflicting report is
-accepted, \(C\) equals the largest minimum weight of any conflicting
-pair; for every winner \(i\in G\), \(C\) is therefore independent of
-\(b_i\). The realized allocation rule is thus monotone in \(b_i\),
-and its exact Myerson (critical-value) payment for a served winner
-is the threshold bid
+\(i\in G\), \(w_i\ge\xi C\), and \(S_i\subseteq\widetilde M\), in
+which case it pays
 \[
-P_i = \frac{\max\{\kappa_i,\,\xi C\}}{q_k(S_i)},
+P_i = \frac{\max\{\kappa_i,\,\xi C\}}{q_k(S_i)};
 \]
-with \(P_i=0\) otherwise. Since serving requires
-\(q_k(S_i)b_i\ge\max\{\kappa_i,\xi C\}\), we have \(P_i\le b_i\)
-ex post; moreover, \(P_i\) is independent of \(b_i\) and
-nondecreasing in \(S_i\), giving universal truthfulness and ex-post
-individual rationality.
+otherwise bidder \(i\) receives \(\varnothing\) and pays \(P_i=0\).
+For each realization of \((\omega,\xi,\widetilde M)\), both
+\(\kappa_i\) and \(C\) turn out to be independent of a winner's own
+bid \(b_i\), making \(P_i\) the exact Myerson critical price
+whenever \(S_i\subseteq\widetilde M\) (hence universal truthfulness
+and ex-post IR).
 
 \paragraph{Why each \(\mathcal A_k\) is false-name-proof.}
 Two ideas ensure false-name-proofness in expectation:
@@ -641,52 +624,35 @@ least \(w_j/V\) (contributing at least \(w_j^2/V\) to
 \(\mathcal A_k\)'s expected welfare \(\Phi_k\)), so charging optimal
 bundles of size \([k,2k)\) to winners balances \(V\le\Phi_\infty\)
 against \(\frac{1}{|\mathcal K|}\sum_k\Phi_k\) to achieve an
-\(O(\sqrt m\log m)\) approximation.
-
-\begin{algorithm}[H]
-\caption{Randomized false-name-proof mechanism \(\mathcal M\)}
-\label{alg:M}
-\KwIn{Report profile \((S_i,b_i)_{i\in N}\) on goods \(M=[m]\).}
-With probability \(1/2\), set \(k\leftarrow\infty\) and \(p_k\leftarrow1\);
-otherwise draw \(k\sim\operatorname{Unif}(\mathcal K)\) and set
-\(p_k\leftarrow1-\frac{1}{2k}\).\;
-\tcp{Run the fixed-scale mechanism \(\mathcal A_k\):}
-Score each report by its survival probability \(q_k(S_i)=p_k^{|S_i|}\):
-set \(w_i\leftarrow q_k(S_i)\,b_i\).\;
-Draw a uniformly random priority order \(\omega\) on \(N\). Run greedy
-packing in nonincreasing order of \(w_i\) (breaking ties by \(\omega\))
-to obtain the tentative winner set \(G\), the largest rejected weight
-\(C=\max_{i\notin G}w_i\) (with \(\max\varnothing=0\)), and each
-winner's greedy critical weight \(\kappa_i\) (largest weight accepted
-without \(i\) that intersects \(S_i\)).\;
-Independently draw \(\xi\sim\operatorname{Unif}[0,1]\) and a random
-surviving set \(\widetilde M\subseteq M\) retaining each good
-independently with probability \(p_k\).\;
-\ForEach{\(i\in N\)}{
-  \eIf{\(i\in G\), \(w_i\ge\xi C\), and \(S_i\subseteq\widetilde M\)}{
-    Allocate \(X_i\leftarrow S_i\) and charge
-    \(P_i\leftarrow\max\{\kappa_i,\,\xi C\}/q_k(S_i)\).\;
-  }{
-    Allocate \(X_i\leftarrow\varnothing\) and charge \(P_i\leftarrow0\).\;
-  }
-}
-\end{algorithm}
+\(O(\sqrt m\log m)\)-approximation.
 
 \begin{theorem}\label{thm:main}
-For every \(m\ge1\), the mechanism \(\mathcal M\) of
-Algorithm~\ref{alg:M} for single-minded bidders is ex-post
-feasible, universally truthful, false-name-proof in expectation,
-ex-post individually rational, and makes no positive transfers.
-Its worst-case welfare approximation ratio satisfies
+For every \(m\ge1\), the mechanism \(\mathcal M\) for single-minded
+bidders is ex-post feasible, universally truthful, false-name-proof
+in expectation, ex-post individually rational, and makes no positive
+transfers. Its worst-case welfare approximation ratio satisfies
 \[
-\frac{1}{\rho(\mathcal M)} = O\bigl(\sqrt m\log(m+1)\bigr),
+\rho(\mathcal M) = O\bigl(\sqrt m\log(m+1)\bigr),
 \]
 with an explicit constant given in Proposition~\ref{prop:welfare}.
-Moreover, \(\mathcal M\) is anonymous in utilities, symmetric across
-goods, and runs in polynomial time (using \(O(n^2\log n+n^2m)\)
-arithmetic operations, and polynomial bit complexity under the
-discrete reserve of Section~\ref{sec:rand-implementation}).
+Moreover, \(\mathcal M\) is anonymous in outcome distribution (and
+hence in utilities), symmetric across goods, and runs in polynomial
+time, using \(O(n\log n+nm\min\{n,m\})\) arithmetic operations and
+polynomial bit complexity under the discrete reserve of
+Section~\ref{sec:rand-implementation}.
 \end{theorem}
+
+Even without truthfulness or false-name-proofness, approximating
+optimal welfare in single-minded combinatorial auctions within
+\(m^{1/2-\eps}\) in polynomial time is NP-hard for every \(\eps>0\)
+\citep{hastad1999clique,lehmann2002truth,zuckerman2007linear}.
+The mechanism \(\mathcal M\) thus comes within an \(O(\log m)\)
+factor of the polynomial-time computational barrier while achieving
+universal truthfulness, ex-post individual rationality, and
+anonymity in outcome distribution---all stronger than the
+expectation- and utility-level requirements under which the
+deterministic \((m+1)/2\) barrier of Theorem~\ref{thm:no-iig-upper}
+holds.
 
 The rest of the section proves Theorem~\ref{thm:main} in four
 parts: Section~\ref{sec:rand-reserve} analyzes reserve-greedy for
@@ -810,7 +776,11 @@ On a single good, the conflict graph is complete and
 Lemma~\ref{lem:greedy}(b) shows that \(C(T)\) retains the key
 property of the second-highest bid on arbitrary conflict graphs:
 for every report in \(G(T)\), it is independent of that report's own
-bid and nondecreasing in its target.
+bid and nondecreasing in its target. All results in this subsection
+continue to hold verbatim if \(C(T)\) is computed separately on each
+connected component of the conflict graph rather than globally,
+recovering full efficiency on independent single-item submarkets
+while leaving the worst-case ratio over all profiles unchanged.
 
 \begin{lemma}
 \label{lem:threshold}
@@ -1258,12 +1228,14 @@ largest value.
 
 \begin{proposition}
 \label{prop:welfare}
-For every type profile \(\theta\),
+The mechanism \(\mathcal M\) is a
+\(\bigl(4\sqrt{2m\ln(em)\,|\mathcal K|}+8/e\bigr)\)-approximation:
+for every type profile \(\theta\),
 \[
-\E[\SW_{\mathcal M}(\theta)]
-\ge
-\frac{\OPT(\theta)}{
-4\sqrt{2m\ln(em)\,|\mathcal K|}+8/e}.
+\OPT(\theta)
+\le
+\left(4\sqrt{2m\ln(em)\,|\mathcal K|}+\frac8e\right)
+\E[\SW_{\mathcal M}(\theta)].
 \]
 \end{proposition}
 
@@ -1327,7 +1299,7 @@ with~\eqref{eq:mass},
 \le 4\sqrt{2mdV\sum_{k\in\mathcal K}\Phi_k}+\frac{4V}{e}.
 \end{equation}
 
-Finally, by Algorithm~\ref{alg:M} and~\eqref{eq:top}, the
+Finally, by construction of \(\mathcal M\) and~\eqref{eq:top}, the
 expected welfare \(\Phi=\E[\SW_{\mathcal M}(\theta)]\) satisfies
 \[
 \Phi
@@ -1348,9 +1320,10 @@ By the arithmetic--geometric mean inequality,
 \label{sec:rand-implementation}
 
 \begin{proposition}\label{prop:implementation}
-The mechanism \(\mathcal M\) is anonymous in utilities and
-symmetric across goods. For \(n\) submitted reports, it uses
-\(O(n^2\log n+n^2m)\) arithmetic operations.
+The mechanism \(\mathcal M\) is anonymous in outcome distribution
+(and hence in utilities) and symmetric across goods. For \(n\)
+submitted reports, it uses \(O(n\log n+nm\min\{n,m\})\) arithmetic
+operations.
 \end{proposition}
 
 \begin{proof}
@@ -1361,77 +1334,44 @@ other steps depend on goods only through cardinalities,
 intersections, and independent identical survival probabilities,
 giving symmetry across goods.
 
-Only a single scale is executed. One greedy run takes
-\(O(n\log n+nm)\) operations with explicit set representations,
-and computing \(\kappa_i\) for all \(i\in G\) by deletion runs
-takes \(O(n^2\log n+n^2m)\) operations.
+Only a single scale is executed. Scoring the reports takes \(O(nm)\)
+operations and sorting them once takes \(O(n\log n)\) operations.
+Scanning the sorted list yields \(G\) and \(C\) in \(O(nm)\)
+operations with explicit set representations; since targets in \(G\)
+are nonempty and pairwise disjoint, \(|G|\le\min\{n,m\}\), so
+computing \(\kappa_i\) for all \(i\in G\) by deletion scans over the
+same sorted list takes \(O(|G|\,nm)=O(nm\min\{n,m\})\) operations.
 \end{proof}
 
 \paragraph{Exact finite-precision arithmetic.}
-When \(\xi\sim\operatorname{Unif}[0,1]\), the realized
-payment in Algorithm~\ref{alg:M} is continuous whenever
-\(\xi C>\kappa_i\). Unlike conditional expected-payment
-implementations (which sacrifice universal truthfulness),
-Proposition~\ref{prop:reserve} allows an exact rational
-implementation that \emph{preserves universal truthfulness}:
-simply replace \(\xi\sim\operatorname{Unif}[0,1]\) by the
-discrete uniform reserve
-\(\xi_M\sim\operatorname{Unif}\{1/M,2/M,\ldots,1\}\) with
-\(M=m^2\). Indeed, its distribution function is
-\(F_M(\zeta)=\lfloor\zeta M\rfloor/M\); for every \(\beta\in[0,1]\),
-putting \(k=\lfloor\beta M\rfloor\) gives \(\beta<(k+1)/M\) and
-hence
-\[
-\int_0^\beta F_M(\zeta)\,d\zeta
-=\sum_{r=0}^{k-1}\frac{r}{M^2}+\frac{k}{M}\Bigl(\beta-\frac{k}{M}\Bigr)
-=\frac{k\beta}{M}-\frac{k(k+1)}{2M^2}
-\le\frac{k\beta}{M}-\frac{k\beta}{2M}
-=\frac{\beta}{2}F_M(\beta).
-\]
-Thus \(\xi_M\) satisfies~\eqref{eq:R}, and Corollary~\ref{cor:mixture}
-ensures that all incentive guarantees---including universal
-truthfulness, ex-post IR, NPT, and FNP in expectation---hold
-verbatim.
+Unlike conditional expected-payment implementations (which sacrifice
+universal truthfulness), Proposition~\ref{prop:reserve} yields an
+exact rational implementation of \(\mathcal M\) that
+\emph{preserves universal truthfulness}: simply replace
+\(\xi\sim\operatorname{Unif}[0,1]\) by the discrete uniform reserve
+\(\xi_M\sim\operatorname{Unif}\{1/m^2,2/m^2,\ldots,1\}\). As verified
+in Appendix~\ref{app:discrete-reserve}, \(\xi_M\)
+satisfies~\eqref{eq:R}---so universal truthfulness, ex-post IR, NPT,
+and FNP in expectation hold verbatim by
+Corollary~\ref{cor:mixture}---and yields a
+\(\bigl(4\sqrt{2(m+4)\ln(em)\,|\mathcal K|}+8/e\bigr)\)-approximation
+(still \(O(\sqrt m\log(m+1))\)) using exact rationals of polynomial
+bit length and elementary finite-precision draws.
 
-The welfare loss from discretization is negligible. At scale
-\(\infty\), the highest bidder still satisfies \(V\ge C\ge\xi_M C\)
-for every realization of \(\xi_M\), so \(\Phi_\infty^{(M)}\ge V\).
-At any scale \(k\in\mathcal K\) and fixed \(\omega\), each
-\(j\in G_k\) clears \(\xi_M C_k\) with probability
-\(\lfloor M\min\{1,w_j/C_k\}\rfloor/M\ge w_j/V-1/M\) (and
-probability \(1\) if \(C_k=0\)). Since \(|G_k|\le m\) and
-\(w_j\le V\), multiplying by \(w_j\) and summing gives
-\[
-\sum_{j\in G_k}w_j^2
-\le V\varphi_{k,\omega}^{(M)}+\frac{m}{M}V^2
-=V\varphi_{k,\omega}^{(M)}+\frac{V^2}{m}.
-\]
-Repeating the proof of Proposition~\ref{prop:welfare} with this
-additive term inside the square root replaces
-\(V\sum_k\Phi_k\) in~\eqref{eq:opt} by
-\(V\sum_k\Phi_k^{(M)}+|\mathcal K|V^2/m\le|\mathcal K|\Phi^2(1+4/m)\),
-yielding an approximation ratio of at most
-\[
-4\sqrt{2(m+4)\ln(em)\,|\mathcal K|}+\frac8e
-=O\bigl(\sqrt m\log(m+1)\bigr).
-\]
-For rational reports, \(q_k(S)\) has denominator \((2k)^{|S|}\)
-and \(\xi_M\) has denominator \(m^2\), so all weights,
-thresholds, and payments are exact rationals of polynomial bit
-length, and sampling \(\xi_M\) and \(\widetilde M\) requires only
-elementary finite-precision draws.
-
-\paragraph{Scope and extensions.}
-The false-name guarantee is in expectation, with a physical bidder
-liable for the payments of all its Sybils. Thinning does not
-impose independence of irrelevant goods, since adding a privately
-desired good alters a bundle's survival probability. Finally, the
-reserve-greedy analysis of Section~\ref{sec:rand-reserve} applies
-without change if \(C(T)\) is computed separately on each
-connected component of the conflict graph rather than globally;
-this preserves universal truthfulness and FNP in expectation while
-recovering full efficiency on disjoint single-item markets, though
-the worst-case ratio over all profiles is unchanged.
+\paragraph{Scope.}
+First, physical thinning does not impose independence of irrelevant
+goods, since adding a privately desired good alters a bundle's
+survival probability. Second, false-name-proofness holds in
+expectation under binding bids (no post-outcome bid withdrawal;
+\citealp{guo2010false}): against external reports \((\{3\},1)\),
+\((\{3\},1)\), and \((\{1,2\},1/2)\) in \(\mathcal A_\infty\), a
+bidder of type \((\{1\},1/2)\) faces truthful critical price
+\(\max\{1/2,\xi\}\ge1/2\) (zero utility), whereas two Sybils
+\((\{1\},3/4)\) and \((\{2\},3/4)\) shield each other
+(\(\kappa_1=\kappa_2=0\), \(C=1\)) and are harmless under binding
+bids (expected utility \(-3/16\)) but would yield positive utility
+whenever \(\xi<1/2\) if the bidder could withdraw the second Sybil
+while keeping \(\{1\}\) at price \(\xi\).
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{sample-bibliography}
@@ -1476,5 +1416,62 @@ By right-continuity of \(F\) and dominated convergence, as
 where the first equality uses Fubini's theorem as in the proof of
 Proposition~\ref{prop:reserve}. This violates false-name-proofness
 in expectation.
+\end{proof}
+
+\section{Exact finite-precision implementation}
+\label{app:discrete-reserve}
+
+\begin{proposition}\label{prop:discrete-reserve}
+For \(M=m^2\), replacing \(\xi\sim\operatorname{Unif}[0,1]\) in
+\(\mathcal M\) by the discrete uniform reserve
+\(\xi_M\sim\operatorname{Unif}\{1/M,2/M,\ldots,1\}\) preserves
+ex-post feasibility, universal truthfulness, ex-post individual
+rationality, no positive transfers, and false-name-proofness in
+expectation, and yields worst-case welfare approximation ratio at
+most
+\[
+4\sqrt{2(m+4)\ln(em)\,|\mathcal K|}+\frac8e
+=O\bigl(\sqrt m\log(m+1)\bigr).
+\]
+On rational reports, all weights, thresholds, and payments are exact
+rationals of polynomial bit length.
+\end{proposition}
+
+\begin{proof}
+The distribution function of \(\xi_M\) is
+\(F_M(\zeta)=\lfloor\zeta M\rfloor/M\). For every \(\beta\in[0,1]\),
+putting \(r_0=\lfloor\beta M\rfloor\) gives \(\beta<(r_0+1)/M\) and
+hence
+\[
+\int_0^\beta F_M(\zeta)\,d\zeta
+=\sum_{r=0}^{r_0-1}\frac{r}{M^2}+\frac{r_0}{M}\Bigl(\beta-\frac{r_0}{M}\Bigr)
+=\frac{r_0\beta}{M}-\frac{r_0(r_0+1)}{2M^2}
+\le\frac{r_0\beta}{M}-\frac{r_0\beta}{2M}
+=\frac{\beta}{2}F_M(\beta).
+\]
+Thus \(\xi_M\) satisfies~\eqref{eq:R}, and Corollary~\ref{cor:mixture}
+gives all incentive and ex-post properties verbatim.
+
+For welfare, at scale \(\infty\) the highest bidder still satisfies
+\(V\ge C\ge\xi_M C\) for every realization of \(\xi_M\), so
+\(\Phi_\infty^{(M)}\ge V\). At any scale \(k\in\mathcal K\) and fixed
+\(\omega\), each \(j\in G_k\) clears \(\xi_M C_k\) with probability
+\(\lfloor M\min\{1,w_j/C_k\}\rfloor/M\ge w_j/V-1/M\) (and probability
+\(1\) if \(C_k=0\)). Since \(|G_k|\le m\) and \(w_j\le V\),
+multiplying by \(w_j\) and summing gives
+\[
+\sum_{j\in G_k}w_j^2
+\le V\varphi_{k,\omega}^{(M)}+\frac{m}{M}V^2
+=V\varphi_{k,\omega}^{(M)}+\frac{V^2}{m}.
+\]
+Repeating the proof of Proposition~\ref{prop:welfare} with this
+additive term inside the square root replaces \(V\sum_k\Phi_k\)
+in~\eqref{eq:opt} by
+\(V\sum_k\Phi_k^{(M)}+|\mathcal K|V^2/m\le|\mathcal K|\Phi^2(1+4/m)\),
+yielding the stated approximation ratio. Finally, for rational
+reports, \(q_k(S)\) has denominator \((2k)^{|S|}\) and \(\xi_M\) has
+denominator \(m^2\), so all weights, thresholds, and payments have
+polynomial bit length, and sampling \(\xi_M\) and \(\widetilde M\)
+requires only elementary finite-precision draws.
 \end{proof}
 \end{document}
