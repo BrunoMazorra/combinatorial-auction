@@ -1,0 +1,380 @@
+\documentclass[format=acmsmall, review=false]{acmart}
+\usepackage{acm-ec-26}
+\usepackage{booktabs}
+\usepackage{amsthm}
+\usepackage{bbm}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\SW}{\mathrm{SW}}
+\newcommand{\eps}{\varepsilon}
+
+\setcitestyle{authoryear}
+
+\title{Exploiting Data-Center Geometry in False-Name-Proof Compute Auctions}
+
+\author{}
+
+\begin{abstract}
+Emerging marketplaces for frontier AI compute---spanning institutional combinatorial exchanges and open, programmatic Agent-to-Agent (A2A) platforms---must allocate indivisible bundles of GPUs, high-bandwidth interconnects, and contiguous time slots. Unlike single-minded bidders who accept only one fixed subset of machines, realistic compute buyers exhibit \emph{placement and scheduling substitutability} alongside sharp hardware complementarities: a distributed workload requires an all-or-nothing co-located pod of machines over a contiguous time window, yet treats alternative pods on the same switch hierarchy or shifted time windows before its deadline as substitutes. On general unstructured hypergraphs, extending polynomial-time false-name-proof (Sybil-proof) auctions to such multi-minded (\textsf{XOR}) buyers breaks both top-down greedy truthfulness and post-packing physical thinning.
+
+In this note, we show that exploiting the physical infrastructure geometry of a compute cluster---a public laminar hardware hierarchy $\mathcal L$ (machines nested in boxes, racks, switch pods, and halls) crossed with contiguous time intervals on $[T]$---not only resolves multi-minded demand, but shatters the unstructured $\Omega(\sqrt m)$ computational barrier. On pure spatial trees ($T=1$) with $m_0$ machines, whereas deterministic false-name-proof mechanisms still suffer an $(m_0+1)/2$ worst-case welfare approximation ratio, we construct a polynomial-time randomized mechanism for general multi-minded tree valuations that achieves a $2(1+\lfloor\log_2 m_0\rfloor)=O(\log m_0)$ welfare approximation---refining to $2(D+1)=O(1)$ on levelled data-center trees with $D$ hardware tiers---and satisfies \emph{universal (ex-post) truthfulness} and \emph{universal (ex-post) false-name-proofness}. Extending the construction via periodic maintenance-gap thinning to two-dimensional space-time leases on $\mathcal L\times[T]$ yields a polynomial-time, universally truthful, universally false-name-proof mechanism with approximation ratio $O(\log m_0\cdot\log T)$, completely independent of the number of package options per buyer.
+\end{abstract}
+
+\begin{document}
+
+\begin{titlepage}
+\maketitle
+\end{titlepage}
+
+%======================================================================
+\section{Economic Motivation: Why Frontier Compute Requires Combinatorial Auctions}
+\label{sec:motivation}
+%======================================================================
+
+As capital expenditure on artificial intelligence infrastructure has grown into hundreds of billions of dollars annually, high-performance GPU compute has become one of the largest unhedged resource markets in the modern economy. A natural initial impulse in financial market design was to model ``compute'' after physical commodity futures such as crude oil: define a standardized ``one GPU-hour'' contract and clear it on a single-price order book. In practice, standardized single-unit compute contracts run aground on three physical features that separate AI infrastructure from both storable commodities (such as oil) and homogeneous flow commodities (such as wholesale electricity).
+
+\paragraph{1. Perishability without inventory arbitrage.}
+Crude oil can be stored in tanks and delivered globally via tankers and pipelines, locking spot and forward prices together through cost-of-carry arbitrage and anchoring derivatives through physical delivery. Active computing capacity, like wholesale electricity, is completely non-storable: an idle GPU cluster between 02:00 and 03:00 UTC evaporates permanently. Without physical inventories, cash-settled indices over thin spot markets suffer severe manipulation and basis risk.
+
+\paragraph{2. Minimum memory thresholds and interconnect topology.}
+Even wholesale electricity remains homogeneous and divisible at any given transmission node---every megawatt-hour on the same bus is interchangeable. Distributed AI workloads violate divisibility and fungibility simultaneously:
+\begin{itemize}
+\item \emph{Hard memory cliffs.} Training or serving a large model requires holding billions of parameters, gradients, and optimizer states directly inside ultra-fast on-chip memory (VRAM). Unlike general-purpose tasks that degrade gracefully when memory is scarce, a GPU job that falls even slightly short of its aggregate memory requirement crashes immediately (\emph{Out-Of-Memory}), yielding zero output.
+\item \emph{Synchronized communication (weakest-link wiring).} Once a workload is partitioned across 32, 64, or 512 GPUs to fit in memory, the chips cannot compute independently: hundreds of times per second, all participating GPUs must pause and exchange gigabytes of intermediate activations or gradients before executing the next step. Throughput is governed by the slowest communication link among them. Consequently, data centers are wired in strict physical tiers: eight GPUs bolted onto a single server node communicate instantaneously over copper bridges (NVLink); adjacent racks wired into the same optical leaf switch form a high-speed \emph{pod}; pods share spine switches within a hall; and separate buildings communicate orders of magnitude too slowly for synchronous training. Sixteen GPUs in Virginia plus sixteen GPUs in Texas do not equal a 32-GPU pod.
+\item \emph{Temporal contiguity.} Loading and checkpointing terabytes of model state across machines incurs substantial dead time and network overhead. A twelve-hour training lease must run on the \emph{same} physical pod over twelve \emph{consecutive} hours.
+\end{itemize}
+Economically, allocating AI compute resembles \emph{urban land assembly across space and time}. Just as assembling a runway requires contiguous land parcels rather than scattered lots of equal acreage, an AI workload requires a contiguous topological block of machines over a contiguous interval of time. If small, fragmented 1-GPU instances flood the spot market at $\$1.50/\text{hour}$ while contiguous 256-GPU optical pods clear at $\$4.80/\text{GPU-hour}$, a single-GPU price index diverges sharply from the true cost of frontier compute. Precisely to overcome this heterogeneity and package risk, institutional initiatives---such as the partnership between OneChronos and Paul Milgrom's Auctionomics, alongside platforms like Compute Exchange---have turned to \emph{periodic combinatorial batch auctions} that match expressive multi-resource package bids.
+
+\paragraph{3. Open programmatic exchanges, AI agents, and zero-cost Sybils.}
+In classical combinatorial auctions (such as radio spectrum reallocation) and gated institutional venues, every participant is a vetted legal corporation bound by Know-Your-Customer (KYC) registration, suppressing false-name (``shill'') bidding externally \citep{ausubel2006lovely,leytonbrown2026ai}. In parallel, however, compute and digital capabilities are increasingly traded across open programmatic aggregators (such as Prime Intellect and Akash) and emerging \emph{Agent-to-Agent (A2A) exchanges} \citep{yang2025agent,tomasev2025virtual,albayaydh2026llm}, where autonomous software agents procure GPU clusters and tool pipelines directly via APIs and cryptographic wallets. In these open programmatic markets:
+\begin{enumerate}
+\item \emph{Sybils are costless:} an identity is merely an API key or public-key wallet, so a single principal or orchestrator agent can spin up arbitrarily many false-name identities (\emph{Sybils}) at zero marginal cost; external Proof-of-Personhood patches struggle because a single research lab or enterprise legitimately dispatches dynamic fleets of sub-agents \citep{tomasev2025virtual}.
+\item \emph{Bids are binding:} programmatic exchanges lock pre-authorized credit or stablecoin escrow upon bid submission, so a physical buyer must honor the payments of all winning Sybils (no post-outcome bid withdrawal; \citealp{guo2010false}).
+\item \emph{Clearing must run in polynomial time:} high-frequency batch auctions cannot solve worst-case exponential-time integer programs.
+\end{enumerate}
+
+%======================================================================
+\section{Why Multi-Minded Data-Center Valuations Are Realistic---and Nontrivial}
+\label{sec:model-dc}
+%======================================================================
+
+\subsection{Beyond single-minded packages: placement and time substitutability}
+
+The benchmark model of false-name-proof combinatorial auctions studies \emph{single-minded} bidders \citep{yokoo2004effect,iwasaki2010worst}: bidder $i$ demands one specific subset $S_i\subseteq M$ at value $v_i$. Single-minded preferences capture pure all-or-nothing complementarities (for example, when data gravity pins a workload to one specific storage-adjacent pod and a fixed deadline window) and already imply strong lower bounds for every richer domain.
+
+Yet most buyers in a GPU compute exchange are \emph{not} tied to physical serial numbers. A buyer needing a 32-GPU optical pod for a 6-hour fine-tuning run before midnight exhibits:
+\begin{itemize}
+\item \emph{strict Leontief complementarities within each valid package} (31 GPUs crash out of memory; 32 GPUs split across different spine switches stall on latency; 5 hours fail to finish), alongside
+\item \emph{substitutability across alternative placements and tiers} (Pod~1 from 08:00--14:00 and Pod~7 from 12:00--18:00 are equally good, and winning \emph{both} pods is worth no more than winning one if the buyer has a single job; alternatively, the buyer may value a 32-GPU pod for 8 hours at $\$5{,}000$ \emph{or} a 64-GPU pod for 4 hours at $\$7{,}500$).
+\end{itemize}
+Mathematically, this is a \emph{multi-minded} (\textsf{XOR}-of-packages) valuation: the buyer evaluates an allocated bundle $R\subseteq M$ at the maximum value among all valid hardware-time packages contained in $R$.
+
+\subsection{Why unstructured multi-minded extensions break}
+\label{sec:breakdowns}
+
+On arbitrary unstructured bundle families, extending polynomial-time false-name-proof mechanisms from single-minded to multi-minded buyers immediately hits three obstacles, even for dichotomous $2$-minded buyers ($v_i(R)=v_i\mathbf{1}\{S_{i,1}\subseteq R\text{ or }S_{i,2}\subseteq R\}$):
+\begin{enumerate}
+\item \emph{Top-down greedy fails single-identity truthfulness (DSIC).} Consider two goods $\{1,2\}$ and two external single-minded bids $(\{1\},10)$ and $(\{2\},5)$. When a $2$-minded buyer $i$ accepting $\{1\}$ \emph{or} $\{2\}$ bids $12$, any top-down greedy scan processes $i$ before inspecting the lower bids $10$ and $5$. If tie-breaking assigns $\{1\}$ to $i$, no DSIC payment $P_i$ exists: charging $P_i<10$ allows a single-minded buyer with true target $\{1\}$ and true value $8<10$ to win $\{1\}$ profitably by misreporting the $2$-minded decoy $(\{\{1\},\{2\}\},12)$, whereas charging $P_i\ge10$ gives the true $2$-minded buyer $(\{\{1\},\{2\}\},12)$ an incentive to underbid $7$ (or hide option $\{1\}$) so that $\{1\}$ goes to the $10$-bidder and $i$ receives $\{2\}$ at price $5$.
+\item \emph{Post-packing physical thinning fails FNP via parallel survival insurance.} Suppose there is no external competition ($E=\varnothing$) and buyer $i$ accepts either of two disjoint pods $S_1,S_2$ of size $2k$. If a mechanism selects at most one winning pod for a truthful report before independently deleting goods with probability $1/(2k)$, the buyer's pod survives with probability $(1-\frac{1}{2k})^{2k}\approx 1/4$ at price $0$. Splitting into two single-minded Sybils on $S_1$ and $S_2$ wins both tentatively at price $0$ and succeeds whenever \emph{either} pod survives deletion, boosting win probability to $\approx 7/16>1/4$ for free.
+\item \emph{Textbook multi-minded tools (random bidder sampling and sequential posted prices) fail FNP.} Splitting submitted identities randomly into a price-calibration sample (receiving nothing) and a served market \citep{dobzinski2006truthful} caps a lone truthful bidder's win probability at $1/2$, whereas submitting $100$ tiny-bid Sybils guarantees landing in the served market with probability $1-2^{-100}$ at near-zero price when $E=\varnothing$. Posting fixed low prices and serving buyers in a random arrival queue fails FNP by \emph{queue-jumping}: a buyer tying with one rival wins with probability $1/2$ truthfully, but with probability $100/101$ by submitting $100$ identical Sybils.
+\end{enumerate}
+
+The main insight of this note is that \emph{data-center pods are not arbitrary overlapping hyperedges}: hardware sits in a physical wiring tree, and time is one-dimensional. Exploiting this public infrastructure geometry eliminates all three failures at once.
+
+\subsection{Formal data-center model and incentive desiderata}
+
+\paragraph{Spatial hardware tree and time horizon.}
+Let $M_0$ be a finite set of $m_0=|M_0|\ge1$ base hardware units (e.g., individual GPUs or server nodes). The physical wiring hierarchy of the data center is a publicly known \emph{laminar family} $\mathcal L\subseteq 2^{M_0}\setminus\{\varnothing\}$: for every $A,B\in\mathcal L$,
+\[
+A\cap B=\varnothing,
+\qquad\text{or}\qquad
+A\subseteq B,
+\qquad\text{or}\qquad
+B\subseteq A.
+\]
+Without loss of generality, $\mathcal L$ contains the grand cluster $M_0$ and every singleton $\{g\}$ ($g\in M_0$), so $\mathcal L$ forms a rooted tree with root $M_0$, $m_0$ leaves, and $|\mathcal L|\le 2m_0-1$ nodes. Let $[T]=\{1,\ldots,T\}$ ($T\ge1$) denote discrete scheduling epochs, and let $\mathcal I=\{[t_1,t_2]:1\le t_1\le t_2\le T\}$ be the set of contiguous time intervals, where $[t_1,t_2]=\{t\in[T]:t_1\le t\le t_2\}$. The ground set of indivisible space-time goods is $M=M_0\times[T]$ ($m=m_0T$), and the set of valid co-located, contiguous space-time leases is
+\[
+\mathcal B = \{S\times I : S\in\mathcal L,\ I\in\mathcal I\}.
+\]
+Setting $T=1$ recovers pure spatial batch allocation ($M=M_0$, $\mathcal B=\mathcal L$).
+
+\paragraph{Multi-minded (\textsf{XOR}) space-time valuations.}
+Each bidder $i$ in a finite set $N$ ($n=|N|$) has a private valuation $v_i\in\mathcal V_{\mathrm{XOR}}(\mathcal B)$ specified by nonnegative package values $(v_i(S,I))_{(S,I)\in\mathcal L\times\mathcal I}$ (represented either across all $|\mathcal L|\cdot|\mathcal I|=O(m_0T^2)$ pairs or as an explicit list of $k_i$ nonzero pairs $\{(S_{i,r},I_{i,r},v_{i,r})\}_{r=1}^{k_i}$), evaluating any bundle $R\subseteq M$ at
+\begin{equation}\label{eq:xor-val}
+v_i(R) = \max\bigl(\{0\}\cup\{v_i(S,I) : S\in\mathcal L,\ I\in\mathcal I,\ S\times I\subseteq R\}\bigr).
+\end{equation}
+This class includes single-minded leases ($k_i=1$), placement- and window-symmetric dichotomous demand ($v_i(S,I)\in\{0,v_i\}$), and heterogeneous valuations across hardware tiers and lease durations.
+
+\paragraph{Mechanisms, universal false-name-proofness, and welfare.}
+A randomized direct mechanism $\mathcal M=(X,P)$ maps every finite report profile $\hat v=(\hat v_i)_{i\in N}$ in $\mathcal V_{\mathrm{XOR}}(\mathcal B)$ to random allocations $X_i(\hat v)\subseteq M$ and payments $P_i(\hat v)\in\mathbb R$, defined for every finite identity set $N$. We require \emph{ex-post feasibility} ($X_i(\hat v)\cap X_j(\hat v)=\varnothing$ almost surely for $i\ne j$), \emph{no positive transfers} (NPT: $P_i(\hat v)\ge0$ almost surely), and \emph{ex-post individual rationality} (ex-post IR: $v_i(X_i(v))-P_i(v)\ge0$ almost surely).
+
+The mechanism in this note satisfies an incentive guarantee strictly stronger than false-name-proofness in expectation. Call a randomized mechanism \emph{universally truthful and universally false-name-proof} if it is a probability distribution (independent of reports) over deterministic mechanisms $(X^\omega,P^\omega)$ each of which is dominant-strategy truthful and deterministically false-name-proof: for every realization $\omega$, true valuation $v_i\in\mathcal V_{\mathrm{XOR}}(\mathcal B)$, external report profile $E$, and finite family $\hat v_A=(\hat v_j)_{j\in A}$ of Sybil reports ($A\cap E=\varnothing$, allowing $A=\varnothing$),
+\begin{equation}\label{eq:univ-fnp}
+v_i\bigl(X_i^\omega(v_i,E)\bigr)-P_i^\omega(v_i,E)
+\;\ge\;
+v_i\!\left(\bigcup_{j\in A}X_j^\omega(\hat v_A,E)\right)
+-\sum_{j\in A}P_j^\omega(\hat v_A,E).
+\end{equation}
+In particular, \eqref{eq:univ-fnp} implies universal truthfulness ($|A|=1$), ex-post IR ($A=\varnothing$, under $X_i^\omega=\varnothing\Rightarrow P_i^\omega=0$), and false-name-proofness in expectation. As in our companion paper, $\mathcal M$ is an $\alpha$-approximation ($\alpha\ge1$) if $\OPT(v)\le\alpha\,\E[\SW_{\mathcal M}(v)]$ for all profiles $v$, and we write $\rho(\mathcal M)=\sup_{v:\OPT(v)>0}\OPT(v)/\E[\SW_{\mathcal M}(v)]$ for its worst-case welfare approximation ratio.
+
+Observe first that data-center tree structure alone does \emph{not} rescue deterministic mechanisms: on a single-level star tree $\mathcal L=\{\{1\},\ldots,\{m_0\},M_0\}$ ($T=1$), all $m_0!$ permutations of the pods $\{1\},\ldots,\{m_0\}$ are tree automorphisms, so our deterministic lower bound without IIG immediately implies $\rho(\mathcal M)\ge(m_0+1)/2$ for every anonymous, tree-symmetric deterministic false-name-proof mechanism.
+
+%======================================================================
+\section{Pure Spatial Hardware Trees (\texorpdfstring{$T=1$}{T=1})}
+\label{sec:spatial}
+%======================================================================
+
+\subsection{Warm-up: holding back one random pod on a single floor}
+
+Before treating general trees, consider the depth-$1$ star tree $\mathcal L=\{\{1\},\ldots,\{m_0\},M_0\}$ ($m_0\ge2$). Why does a naive $50/50$ coin flip between a second-price auction on the full cluster $M_0$ and a bipartite unit-demand VCG auction on the $m_0$ individual pods fail false-name-proofness? Only because, on the individual-pod branch against $E=\varnothing$, a buyer who genuinely needs the full cluster $M_0$ obtains zero value from any single pod truthfully, yet can spawn $m_0$ Sybils to win all $m_0$ pods at price zero and reassemble $M_0$.
+
+Holding back \emph{one uniformly random pod} fixes this completely: with probability $1/2$, sell $M_0$ via a second-price auction; with probability $1/2$, delete one uniformly random pod $g^\star\sim\operatorname{Unif}(M_0)$ prior to examining bids and run unit-demand VCG on the remaining $m_0-1$ pods. Once $g^\star$ is physically absent, \emph{no} coalition of Sybils can cover $M_0$ on the second branch; on the surviving $m_0-1$ pods, every buyer's true valuation reduces ex post to pure unit-demand (a gross-substitutes assignment game, on which VCG is deterministically false-name-proof); and each pod survives with probability $(m_0-1)/m_0\ge1/2$, lowering the welfare approximation ratio from $(m_0+1)/2$ deterministically to $\frac{2m_0}{m_0-1}\le4$ (approaching $2$ as $m_0\to\infty$).
+
+\subsection{General spatial tree mechanism \texorpdfstring{$\mathcal M_{\mathrm{tree}}$}{M\_tree}}
+
+We now generalize single-pod holdback to \emph{any} laminar tree $\mathcal L$ on $M_0$---without assuming that $\mathcal L$ is balanced or levelled. Let $\mathcal K_0=\{1,2,4,\ldots,2^{\lfloor\log_2 m_0\rfloor}\}$, so $|\mathcal K_0|=1+\lfloor\log_2 m_0\rfloor$.
+
+\paragraph{Definition of $\mathcal M_{\mathrm{tree}}$.}
+Independently of the submitted reports $\hat v=(\hat v_i)_{i\in N}$, draw a spatial scale $k\sim\operatorname{Unif}(\mathcal K_0)$ and construct the surviving block set $\widetilde{\mathcal P}_k$ as follows:
+\begin{enumerate}
+\item Let $\mathcal P_k$ be the set of inclusion-maximal nodes of $\{S\in\mathcal L:|S|<2k\}$, and let $\mathcal U_k$ be the set of inclusion-minimal nodes of $\{S\in\mathcal L:|S|\ge2k\}$. (At the top scale $k_{\max}=2^{\lfloor\log_2 m_0\rfloor}$, $m_0<2k_{\max}$, so $\mathcal P_{k_{\max}}=\{M_0\}$ and $\mathcal U_{k_{\max}}=\varnothing$.)
+\item Independently for each $P\in\mathcal U_k$, select one child block $B_P\in\{B\in\mathcal P_k:B\subset P\}$ uniformly at random and delete it, setting
+\[
+\widetilde{\mathcal P}_k = \mathcal P_k \setminus \{B_P : P\in\mathcal U_k\}.
+\]
+\item Project each bidder $i$'s reported tree valuation $\hat v_i$ onto a unit-demand bid vector $\tilde b_i$ over the surviving blocks $B\in\widetilde{\mathcal P}_k$ by setting
+\[
+\tilde b_i(B) = \hat v_i(B) = \max\bigl\{0,\ \max\{\hat v_i(S):S\in\mathcal L,\ S\subseteq B\}\bigr\}.
+\]
+Compute a maximum-weight bipartite matching of identities $N$ to blocks $\widetilde{\mathcal P}_k$ under weights $\tilde b_i(B)$ (breaking ties deterministically, e.g., lexicographically, with zero-weight edges left unmatched), allocate to each matched bidder $i$ its assigned block $X_i\in\widetilde{\mathcal P}_k$ (and $X_i=\varnothing$ if unmatched), and charge the standard VCG payment
+\[
+P_i = W\bigl(N\setminus\{i\};\widetilde{\mathcal P}_k\bigr)
+      - \Bigl(W\bigl(N;\widetilde{\mathcal P}_k\bigr)-\tilde b_i(X_i)\Bigr),
+\]
+where $W(S;\widetilde{\mathcal P}_k)$ denotes the maximum bipartite matching weight of bidder set $S$ on $\widetilde{\mathcal P}_k$ (with $\tilde b_i(\varnothing)=0$).
+\end{enumerate}
+
+\subsection{Proof of structural isolation, universal FNP, and \texorpdfstring{$O(\log m_0)$}{O(log m0)} welfare}
+
+\begin{lemma}[Spatial tree isolation]
+\label{lem:spatial-isolation}
+Fix any laminar family $\mathcal L$ on $M_0$ containing $M_0$ and all singletons, and any scale $k\in\mathcal K_0$.
+\begin{enumerate}
+\item[(a)] $\mathcal P_k$ partitions $M_0$ into pairwise-disjoint blocks of size $<2k$. The sets in $\mathcal U_k$ are pairwise disjoint, and each $P\in\mathcal U_k$ is the disjoint union of $c_P\ge2$ blocks in $\mathcal P_k$. Consequently, every block $B\in\mathcal P_k$ survives in $\widetilde{\mathcal P}_k$ with probability $\Pr[B\in\widetilde{\mathcal P}_k]\ge1/2$.
+\item[(b)] On every realization of $\widetilde{\mathcal P}_k$ and for every subcollection $\mathcal C\subseteq\widetilde{\mathcal P}_k$, a tree node $S\in\mathcal L$ satisfies $S\subseteq\bigcup_{B\in\mathcal C}B$ if and only if there exists a (unique) block $B^\star\in\mathcal C$ such that $S\subseteq B^\star$. In particular, for every $v_i\in\mathcal V_{\mathrm{XOR}}(\mathcal L)$,
+\begin{equation}\label{eq:spatial-ud-reduction}
+v_i\!\left(\bigcup_{B\in\mathcal C}B\right) = \max_{B\in\mathcal C} v_i(B)
+\qquad (\max\varnothing=0).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Since $2k\ge2$, every singleton $\{g\}$ belongs to $\mathcal L_{<2k}=\{S\in\mathcal L:|S|<2k\}$, so its maximal elements $\mathcal P_k$ cover $M_0$. If $B_1,B_2\in\mathcal P_k$ intersect, laminarity implies $B_1\subseteq B_2$ or $B_2\subseteq B_1$, so maximality yields $B_1=B_2$. Likewise, if $P_1,P_2\in\mathcal U_k$ intersect, minimality in $\mathcal L_{\ge2k}=\{S\in\mathcal L:|S|\ge2k\}$ yields $P_1=P_2$.
+
+Fix $P\in\mathcal U_k$. Since $\mathcal P_k$ partitions $M_0$, $P$ is covered by $\{B\in\mathcal P_k:B\cap P\ne\varnothing\}$. For each such $B$, laminarity implies either $P\subseteq B$---impossible since $|P|\ge2k>|B|$---or $B\subsetneq P$. Thus $P=\bigsqcup_{B\in\mathcal P_k:B\subset P}B$. Since $|P|\ge2k$ while each $|B|<2k$, the number $c_P$ of blocks in this disjoint union is at least $2$. Because $\mathcal U_k$ is pairwise disjoint, each $B\in\mathcal P_k$ lies inside at most one $P\in\mathcal U_k$, so $\Pr[B\in\widetilde{\mathcal P}_k]$ equals either $1$ or $1-1/c_P\ge1/2$.
+
+(b) Let $\widetilde M_0=\bigcup_{B\in\widetilde{\mathcal P}_k}B$. Any $R\in\mathcal L$ with $|R|\ge2k$ contains a minimal element $P\in\mathcal U_k$; since the deleted child $B_P\subset P$ is disjoint from all blocks in $\widetilde{\mathcal P}_k$, $B_P\cap\widetilde M_0=\varnothing$, so $P\not\subseteq\widetilde M_0$ and hence $R\not\subseteq\widetilde M_0$. Thus any $S\in\mathcal L$ with $S\subseteq\bigcup_{B\in\mathcal C}B\subseteq\widetilde M_0$ must satisfy $|S|<2k$, and therefore $S\subseteq B^\star$ for a unique block $B^\star\in\mathcal P_k$. Because all other blocks in $\mathcal P_k$ are disjoint from $B^\star$ (and hence from $S$), $S\subseteq\bigcup_{B\in\mathcal C}B$ forces $B^\star\in\mathcal C$. The converse is immediate, and substituting into~\eqref{eq:xor-val} gives~\eqref{eq:spatial-ud-reduction}.
+\end{proof}
+
+We next record a short, self-contained proof of the classic fact \citep{shapley1962assignment,gul1999walrasian,ausubel2002ascending} that bipartite unit-demand VCG is deterministically false-name-proof, regardless of tie-breaking.
+
+\begin{lemma}[Deterministic FNP of bipartite unit-demand VCG]
+\label{lem:assignment-fnp}
+Let $\mathcal Q$ be any finite set of indivisible tiles, and run maximum-weight bipartite matching with VCG payments (under any deterministic tie-breaking rule) on nonnegative unit-demand reports $\hat u_j:\mathcal Q\to\mathbb R_{\ge0}$, where each bidder values a subset $\mathcal C\subseteq\mathcal Q$ at $u_i(\mathcal C)=\max_{Q\in\mathcal C}u_i(Q)$ ($\max\varnothing=0$). Then the mechanism is DSIC, ex-post IR, NPT, and deterministically false-name-proof.
+\end{lemma}
+
+\begin{proof}
+Standard VCG properties give DSIC, ex-post IR, NPT, and truthful utility $u_i(X_i(u_i,E))-P_i(u_i,E)=W(E\cup\{i\})-W(E)$ for every external profile $E$, where $W(S)$ denotes the maximum matching weight of bidder set $S$ on $\mathcal Q$.
+
+We first verify that $S\mapsto W(S)$ is submodular: for any bidder set $S$ and distinct $a,b\notin S$,
+\begin{equation}\label{eq:assign-submod}
+W(S\cup\{a,b\})-W(S\cup\{a\}) \le W(S\cup\{b\})-W(S).
+\end{equation}
+Let $M_{ab}$ and $M_\varnothing$ be maximum-weight matchings for $S\cup\{a,b\}$ and $S$, respectively. In the symmetric difference $M_{ab}\triangle M_\varnothing$, every connected component is an alternating path or even cycle. Neither $a$ nor $b$ is incident to an edge of $M_\varnothing$; any alternating path connecting $a$ and $b$ would therefore start and end with edges of $M_{ab}$ and have odd length, which is impossible because $a$ and $b$ lie on the same side of the bipartite graph. Hence $a$ and $b$ cannot lie in the same component of $M_{ab}\triangle M_\varnothing$. Exchanging the $M_{ab}$- and $M_\varnothing$-edges along the component containing $a$ (if any) yields feasible matchings $M_b$ for $S\cup\{b\}$ and $M_a$ for $S\cup\{a\}$ with total weight $w(M_a)+w(M_b)=w(M_{ab})+w(M_\varnothing)=W(S\cup\{a,b\})+W(S)$, proving~\eqref{eq:assign-submod}.
+
+Now fix any external profile $E$, true unit-demand valuation $u_i$, and finite Sybil report family $\hat u_A=(\hat u_j)_{j\in A}$, and let $(X_s)_{s\in E\cup A}$ ($X_s\in\mathcal Q\cup\{\varnothing\}$) be the optimal matching selected by VCG on $(E,\hat u_A)$. For every $j\in A$ (matched or unmatched), $P_j=\hat u_j(X_j)-(W(E\cup A)-W(E\cup A\setminus\{j\}))$. Ordering $A=\{j_1,\ldots,j_r\}$ and applying~\eqref{eq:assign-submod} gives $W(E\cup A)-W(E\cup A\setminus\{j_\ell\})\le W(E\cup\{j_1,\ldots,j_\ell\})-W(E\cup\{j_1,\ldots,j_{\ell-1}\})$, which telescopes over $\ell=1,\ldots,r$ to $\sum_{j\in A}(W(E\cup A)-W(E\cup A\setminus\{j\}))\le W(E\cup A)-W(E)$. Therefore
+\[
+\sum_{j\in A}P_j
+\ge \sum_{j\in A}\hat u_j(X_j) - \bigl(W(E\cup A)-W(E)\bigr)
+= W(E) - \sum_{s\in E}\hat u_s(X_s).
+\]
+Let $\mathcal C_A=\{X_j:j\in A,\ X_j\ne\varnothing\}$. If $\mathcal C_A=\varnothing$, the Sybils yield value $0\le W(E\cup\{i\})-W(E)$ at nonnegative payment. Otherwise pick $Q^\star\in\mathcal C_A$ attaining $u_i(\mathcal C_A)=u_i(Q^\star)$. Because $(X_s)_{s\in E}$ leaves all tiles in $\mathcal C_A$ (and hence $Q^\star$) unmatched, matching $i$ to $Q^\star$ alongside $(X_s)_{s\in E}$ is feasible for $E\cup\{i\}$, giving $u_i(Q^\star)+\sum_{s\in E}\hat u_s(X_s)\le W(E\cup\{i\})$. Combining the two inequalities yields
+\[
+u_i(\mathcal C_A)-\sum_{j\in A}P_j
+\le u_i(Q^\star)+\sum_{s\in E}\hat u_s(X_s)-W(E)
+\le W(E\cup\{i\})-W(E),
+\]
+proving deterministic false-name-proofness.
+\end{proof}
+
+\begin{theorem}[Spatial hardware-tree auctions]
+\label{thm:spatial}
+For every laminar hardware hierarchy $\mathcal L$ on $m_0\ge1$ machines, $\mathcal M_{\mathrm{tree}}$ on $\mathcal V_{\mathrm{XOR}}(\mathcal L)$ is ex-post feasible, ex-post individually rational, makes no positive transfers, is universally truthful and universally false-name-proof, runs in polynomial time, and satisfies
+\[
+\rho(\mathcal M_{\mathrm{tree}}) \le 2\bigl(1+\lfloor\log_2 m_0\rfloor\bigr) = O(\log m_0).
+\]
+Furthermore, if $\mathcal L=\bigsqcup_{\ell=0}^D\mathcal L_\ell$ is a levelled hierarchy of $D+1$ partitions ($\mathcal L_D=\{M_0\}$, each block of $\mathcal L_{\ell+1}$ partitioning into $\ge2$ blocks of $\mathcal L_\ell$), drawing $\ell\sim\operatorname{Unif}\{0,\ldots,D\}$ and deleting one random $\mathcal L_\ell$-child per $\mathcal L_{\ell+1}$-parent achieves $\rho\le 2(D+1)$---a constant independent of $m_0$ when $D=O(1)$.
+\end{theorem}
+
+\begin{proof}
+At every realization $(k,\widetilde{\mathcal P}_k)$, blocks in $\widetilde{\mathcal P}_k$ are pairwise disjoint, giving ex-post feasibility. By Lemma~\ref{lem:spatial-isolation}(b), for every bidder $i$ and every collection $\mathcal C\subseteq\widetilde{\mathcal P}_k$ of blocks allocated to any identity or Sybil set, $v_i(\bigcup_{B\in\mathcal C}B)=\max_{B\in\mathcal C}v_i(B)$ coincides ex post with the unit-demand valuation $\tilde v_i(B)=v_i(B)$ on $\widetilde{\mathcal P}_k$, and truthful reporting $\hat v_i=v_i$ induces $\tilde b_i=\tilde v_i$. Lemma~\ref{lem:assignment-fnp} therefore implies that every realization is DSIC, ex-post IR, NPT, and deterministically false-name-proof~\eqref{eq:univ-fnp}.
+
+For welfare, fix a profile $v$ and an optimal disjoint allocation $(A_i^\star)_{i\in N}$. Each bidder $i$ with $v_i(A_i^\star)>0$ attains $v_i(A_i^\star)=v_i(S_i^\star)$ at some tree node $S_i^\star\in\mathcal L$ with $S_i^\star\subseteq A_i^\star$; let $N^\star$ be this set of positive-value optimal winners, so $\{S_i^\star\}_{i\in N^\star}$ are pairwise disjoint and $\OPT(v)=\sum_{i\in N^\star}v_i(S_i^\star)$. Partition $N^\star$ into $N_k^\star=\{i\in N^\star:k\le|S_i^\star|<2k\}$ for $k\in\mathcal K_0$. At scale $k$, each $i\in N_k^\star$ satisfies $|S_i^\star|<2k$, so $S_i^\star\subseteq B_i^\star$ for a unique block $B_i^\star\in\mathcal P_k$, with $\tilde v_i(B_i^\star)=v_i(B_i^\star)\ge v_i(S_i^\star)$. Critically, the blocks $\{B_i^\star\}_{i\in N_k^\star}$ are pairwise distinct: if $B_i^\star=B_j^\star=B$ for $i\ne j$ in $N_k^\star$, disjointness of $S_i^\star$ and $S_j^\star$ would give $|B|\ge|S_i^\star|+|S_j^\star|\ge 2k$, contradicting $|B|<2k$. Hence matching each $i\in N_k^\star$ with $B_i^\star\in\widetilde{\mathcal P}_k$ to $B_i^\star$ is a feasible bipartite matching on $\widetilde{\mathcal P}_k$. Because VCG maximizes matching weight on $\widetilde{\mathcal P}_k$ and $\Pr[B_i^\star\in\widetilde{\mathcal P}_k]\ge1/2$ by Lemma~\ref{lem:spatial-isolation}(a),
+\[
+\E\bigl[\SW(\mathcal M_{\mathrm{tree}}\mid k)\bigr]
+\ge \E\!\left[\sum_{i\in N_k^\star}\mathbf{1}\{B_i^\star\in\widetilde{\mathcal P}_k\}\,v_i(S_i^\star)\right]
+\ge \frac12\sum_{i\in N_k^\star}v_i(S_i^\star).
+\]
+Averaging over $k\sim\operatorname{Unif}(\mathcal K_0)$ yields $\E[\SW_{\mathcal M_{\mathrm{tree}}}(v)]\ge\frac{1}{2|\mathcal K_0|}\OPT(v)$. The levelled-$D$ bound follows identically by partitioning $N^\star$ according to the tier $\ell\in\{0,\ldots,D\}$ of $S_i^\star$. Finally, $|\widetilde{\mathcal P}_k|\le m_0$, so projection and maximum-weight bipartite matching with VCG payments run in polynomial time (using $O(nm_0^2+m_0^3)$ operations via Hungarian / shortest-augmenting-path duality; \citealp{leonard1983elicitation}).
+\end{proof}
+
+%======================================================================
+\section{Space-Time Compute Auctions (\texorpdfstring{$\mathcal L \times [T]$}{L x [T]})}
+\label{sec:spacetime}
+%======================================================================
+
+In forward and batch compute scheduling ($T\ge2$), contiguous intervals $[1,2]$ and $[2,3]$ overlap without containment, so $\mathcal I$ is \emph{not} laminar. Nevertheless, deleting periodic ``maintenance gaps'' along the time axis isolates surviving contiguous windows just as single-child deletion isolated tree blocks.
+
+\paragraph{Definition of $\mathcal M_{\mathrm{DC}}$.}
+Let $\mathcal K_0=\{1,2,4,\ldots,2^{\lfloor\log_2 m_0\rfloor}\}$ and $\mathcal H=\{1,2,4,\ldots,2^{\lfloor\log_2 T\rfloor}\}$. Independently of the reports $\hat v\in\mathcal V_{\mathrm{XOR}}(\mathcal B)^N$:
+\begin{enumerate}
+\item Draw $k\sim\operatorname{Unif}(\mathcal K_0)$ and form the surviving spatial blocks $\widetilde{\mathcal P}_k\subseteq\mathcal P_k$ exactly as in $\mathcal M_{\mathrm{tree}}$.
+\item Independently draw $h\sim\operatorname{Unif}(\mathcal H)$ and a shift $\delta\sim\operatorname{Unif}\{0,1,\ldots,4h-1\}$. Retain time slot $t\in[T]$ if and only if $(t+\delta)\bmod 4h < 3h$ (deleting $h$ boundary slots out of every $4h$), and let $\widetilde{\mathcal W}_{h,\delta}\subseteq\mathcal I$ be the set of maximal contiguous intervals of retained slots in $[T]$.
+\item Form the surviving space-time tiles $\widetilde{\mathcal Q}=\{B\times W : B\in\widetilde{\mathcal P}_k,\ W\in\widetilde{\mathcal W}_{h,\delta}\}$, project each report to unit-demand tile bids
+\[
+\tilde b_i(B\times W) = \hat v_i(B\times W)
+= \max\bigl(\{0\}\cup\{\hat v_i(S,I) : S\in\mathcal L,\ I\in\mathcal I,\ S\subseteq B,\ I\subseteq W\}\bigr),
+\]
+and run maximum-weight bipartite matching with VCG payments on $(N,\widetilde{\mathcal Q})$.
+\end{enumerate}
+
+\begin{lemma}[2D space-time isolation]
+\label{lem:2d-isolation}
+On every realization of $(k,h,\delta,\widetilde{\mathcal P}_k)$ and for every subset of surviving tiles $\mathcal C\subseteq\widetilde{\mathcal Q}$, a valid space-time package $S\times I\in\mathcal B$ ($S\in\mathcal L$, $I\in\mathcal I$) satisfies $S\times I\subseteq\bigcup_{Q\in\mathcal C}Q$ if and only if there exists a (unique) tile $Q^\star\in\mathcal C$ such that $S\times I\subseteq Q^\star$. Consequently, $v_i(\bigcup_{Q\in\mathcal C}Q)=\max_{Q\in\mathcal C}v_i(Q)$ for every $v_i\in\mathcal V_{\mathrm{XOR}}(\mathcal B)$.
+\end{lemma}
+
+\begin{proof}
+Suppose $S\times I\subseteq\bigcup_{(B,W)\in\mathcal C}(B\times W)$. Picking any $t\in I$ shows that $S\subseteq\bigcup_{B\in\widetilde{\mathcal P}_k}B$, so Lemma~\ref{lem:spatial-isolation}(b) yields a unique $B^\star\in\widetilde{\mathcal P}_k$ with $S\subseteq B^\star$, disjoint from every other $B\in\widetilde{\mathcal P}_k$. Thus for every $t\in I$, only tiles in $\mathcal C$ with spatial component $B^\star$ can cover $S\times\{t\}$, forcing $I\subseteq\bigcup_{W:(B^\star,W)\in\mathcal C}W$. Because distinct windows in $\widetilde{\mathcal W}_{h,\delta}$ are maximal contiguous runs of retained slots, at least one deleted integer slot lies strictly between any two of them. Since $I=[t_1,t_2]$ is contiguous, $I$ cannot span a deleted slot, so $I\subseteq W^\star$ for a unique window $W^\star$ with $(B^\star,W^\star)\in\mathcal C$.
+\end{proof}
+
+\begin{theorem}[Space-time compute auctions]
+\label{thm:spacetime}
+For every laminar hardware hierarchy $\mathcal L$ on $m_0\ge1$ machines and horizon $T\ge1$, $\mathcal M_{\mathrm{DC}}$ on $\mathcal V_{\mathrm{XOR}}(\mathcal B)$ is ex-post feasible, ex-post individually rational, makes no positive transfers, is universally truthful and universally false-name-proof, runs in polynomial time, and satisfies
+\[
+\rho(\mathcal M_{\mathrm{DC}})
+\le 24\bigl(1+\lfloor\log_2 m_0\rfloor\bigr)\bigl(1+\lfloor\log_2 T\rfloor\bigr)
+= O(\log m_0\cdot\log T),
+\]
+independent of the number of acceptable space-time options per bidder.
+\end{theorem}
+
+\begin{proof}
+Tiles in $\widetilde{\mathcal Q}$ are pairwise disjoint, and Lemmas~\ref{lem:assignment-fnp} and~\ref{lem:2d-isolation} immediately yield ex-post IR, NPT, universal truthfulness, and universal false-name-proofness~\eqref{eq:univ-fnp}; since $|\widetilde{\mathcal Q}|\le m_0T=m$, runtime is polynomial in $n$ and $m$ (and total representation size).
+
+For welfare, fix an optimal allocation with positive-value winners $N^\star$, where each $i\in N^\star$ realizes $\OPT$ via a disjoint package $S_i^\star\times I_i^\star\in\mathcal B$ of value $v_i^\star=v_i(S_i^\star,I_i^\star)$. Partition $N^\star$ into dyadic classes
+\[
+N_{k,h}^\star = \bigl\{i\in N^\star : k\le|S_i^\star|<2k,\ h\le|I_i^\star|<2h\bigr\},
+\qquad (k,h)\in\mathcal K_0\times\mathcal H.
+\]
+Fix $(k,h)$. Every $i\in N_{k,h}^\star$ has $S_i^\star\subseteq B_i^\star$ for a unique $B_i^\star\in\mathcal P_k$ (not necessarily distinct across $i$ yet). For a fixed interval $I=[t_1,t_2]$ of length $|I|\in\{h,\ldots,2h-1\}$, as $\delta$ varies uniformly over $\{0,\ldots,4h-1\}$, the residue $r=(t_1+\delta)\bmod 4h$ is uniform on $\{0,\ldots,4h-1\}$; whenever $r\in\{0,1,\ldots,3h-|I|\}$, every $t\in I$ satisfies $(t+\delta)\bmod 4h=r+(t-t_1)<3h$, so $I$ lies inside a single surviving window $W\in\widetilde{\mathcal W}_{h,\delta}$. There are $3h-|I|+1\ge h+2>h$ such shifts, giving temporal survival probability $\ge(h+2)/(4h)>1/4$. By independence of spatial thinning, for each $i\in N_{k,h}^\star$, the event $\mathcal E_i$ that $S_i^\star\times I_i^\star\subseteq Q_i^\star$ for some surviving tile $Q_i^\star\in\widetilde{\mathcal Q}$ satisfies $\Pr[\mathcal E_i]\ge\frac12\cdot\frac14=\frac18$.
+
+Finally, fix any realization of $\widetilde{\mathcal Q}$ and any surviving tile $Q=B\times W\in\widetilde{\mathcal Q}$, and consider the set $N_{k,h}^\star(Q)=\{i\in N_{k,h}^\star : S_i^\star\times I_i^\star\subseteq Q\}$ of scale-$(k,h)$ optimal winners falling inside $Q$. For any two distinct $i,j\in N_{k,h}^\star(Q)$, $|S_i^\star|+|S_j^\star|\ge 2k>|B|$ forces $S_i^\star\cap S_j^\star\ne\varnothing$ by pigeonhole; since $(S_i^\star\times I_i^\star)\cap(S_j^\star\times I_j^\star)=\varnothing$, their time intervals $I_i^\star,I_j^\star\subseteq W$ must be disjoint. Because $|W|\le 3h$ and each $|I_i^\star|\ge h$, at most $\lfloor 3h/h\rfloor=3$ such winners can belong to $N_{k,h}^\star(Q)$. Matching each tile $Q\in\widetilde{\mathcal Q}$ to the single highest-value winner in $N_{k,h}^\star(Q)$ (note distinct tiles cannot share a winner in $N_{k,h}^\star$) forms a feasible matching of weight at least $\frac13\sum_{i\in N_{k,h}^\star}\mathbf{1}\{\mathcal E_i\}\,v_i^\star$. Taking expectations gives
+\[
+\E\bigl[\SW(\mathcal M_{\mathrm{DC}}\mid k,h)\bigr]
+\ge \frac13\sum_{i\in N_{k,h}^\star}\Pr[\mathcal E_i]\,v_i^\star
+\ge \frac{1}{24}\sum_{i\in N_{k,h}^\star}v_i^\star,
+\]
+and averaging uniformly over $(k,h)\in\mathcal K_0\times\mathcal H$ proves the theorem.
+\end{proof}
+
+%======================================================================
+\section{Scope: Multi-Job \texorpdfstring{\textsf{OR}}{OR} Fleets vs.\ Concave Staircases}
+\label{sec:extensions}
+%======================================================================
+
+The geometric isolation principle of Lemmas~\ref{lem:spatial-isolation} and~\ref{lem:2d-isolation} clarifies precisely which richer GPU buyer valuations admit polylogarithmic, universally false-name-proof mechanisms:
+
+\begin{itemize}
+\item \emph{Multi-job fleets (\textsf{OR} of space-time packages).} Suppose each orchestrator agent $i$ manages an arbitrary collection of independent atomic jobs $\{(S_{i,r},I_{i,r},v_{i,r})\}_{r=1}^{k_i}$ and values an allocation $R\subseteq M$ by the maximum total value of \emph{pairwise-disjoint} jobs executable inside $R$:
+\[
+v_i^{\mathrm{OR}}(R) = \max\Bigl\{\sum_{r\in J}v_{i,r} :
+  \{S_{i,r}\times I_{i,r}\}_{r\in J}\text{ pairwise disjoint},\
+  \bigcup_{r\in J}(S_{i,r}\times I_{i,r})\subseteq R\Bigr\}.
+\]
+By Lemma~\ref{lem:2d-isolation}, on any realization of $\widetilde{\mathcal Q}$, every surviving job $S_{i,r}\times I_{i,r}\subseteq\bigcup_{Q\in\mathcal C}Q$ lies entirely inside a unique tile $Q\in\mathcal C$, so disjoint packing decomposes \emph{additively} across surviving tiles: $v_i^{\mathrm{OR}}(\bigcup_{Q\in\mathcal C}Q)=\sum_{Q\in\mathcal C}v_i^{\mathrm{OR}}(Q)$. Running an \emph{independent second-price Vickrey auction on each surviving tile $Q\in\widetilde{\mathcal Q}$} (with bid $\hat v_i^{\mathrm{OR}}(Q)$) is therefore universally truthful, universally false-name-proof, polynomial-time (provided $\hat v_i^{\mathrm{OR}}(Q)$ can be evaluated, e.g., when $k_i$ is bounded or jobs have uniform tier), and achieves the exact same $24(1+\lfloor\log_2 m_0\rfloor)(1+\lfloor\log_2 T\rfloor)$ welfare bound.
+
+\item \emph{The open frontier: concave staircases across multiple hardware quanta.} Suppose instead that a single training job requires a minimum pod quantum of size $q_i$ (e.g., $32$ GPUs to clear memory) and enjoys \emph{strictly diminishing marginal returns} from running $2,3,\ldots$ quanta in data-parallel mode ($g_i(1)=1000$, $g_i(2)=1700$, $g_i(3)=2100$). At the matched scale $k\approx q_i$, each surviving block $B\in\widetilde{\mathcal P}_k$ holds at most one quantum, inducing a symmetric concave valuation $g_i(|\mathcal C\cap N_i|)$ on $\widetilde{\mathcal P}_k$---which still satisfies gross substitutes \citep{gul1999walrasian}. However, at a \emph{coarser} scale $k\gg q_i$, one large block $B_1\in\widetilde{\mathcal P}_k$ may hold four quanta while smaller blocks $B_2,B_3\in\widetilde{\mathcal P}_k$ hold one quantum each. Under a concave cap such as $g_i(c)=\min\{c,4\}$, the induced tile valuation $\tilde v_i(\mathcal C)=\min\{4,\,4\cdot\mathbf{1}\{B_1\in\mathcal C\}+\mathbf{1}\{B_2\in\mathcal C\}+\mathbf{1}\{B_3\in\mathcal C\}\}$ becomes \emph{budget-additive with non-uniform weights}, exiting gross substitutes and breaking VCG false-name-proofness \citep{ausubel2002ascending}. Designing polylogarithmic or $o(m)$ false-name-proof mechanisms for concave quantum staircases remains an intriguing open problem.
+\end{itemize}
+
+\begin{thebibliography}{15}
+
+\bibitem[Albayaydh and Zhao(2026)]{albayaydh2026llm}
+Wael Albayaydh and Rui Zhao. 2026.
+\newblock Do {LLM} agents negotiate rationally? {A} mechanism-design framework for verifiable multi-agent interaction over {A2A/MCP}.
+\newblock \emph{arXiv preprint arXiv:2608.14613} (2026).
+
+\bibitem[Ausubel and Milgrom(2002)]{ausubel2002ascending}
+Lawrence~M. Ausubel and Paul~R. Milgrom. 2002.
+\newblock Ascending auctions with package bidding.
+\newblock \emph{Frontiers of Theoretical Economics} 1, 1 (2002), 1--42.
+
+\bibitem[Ausubel and Milgrom(2006)]{ausubel2006lovely}
+Lawrence~M. Ausubel and Paul~R. Milgrom. 2006.
+\newblock The lovely but lonely {V}ickrey auction.
+\newblock In \emph{Combinatorial Auctions}, Peter Cramton, Yoav Shoham, and Richard Steinberg (Eds.). MIT Press, Cambridge, MA, Chapter~1, 17--40.
+
+\bibitem[Dobzinski et~al\mbox{.}(2006)]{dobzinski2006truthful}
+Shahar Dobzinski, Noam Nisan, and Michael Schapira. 2006.
+\newblock Truthful randomized mechanisms for combinatorial auctions.
+\newblock In \emph{Proceedings of the 38th Annual ACM Symposium on Theory of Computing (STOC)}. ACM, 644--652.
+
+\bibitem[Gul and Stacchetti(1999)]{gul1999walrasian}
+Faruk Gul and Ennio Stacchetti. 1999.
+\newblock Walrasian equilibrium with gross substitutes.
+\newblock \emph{Journal of Economic Theory} 87, 1 (1999), 95--124.
+
+\bibitem[Guo and Conitzer(2010)]{guo2010false}
+Mingyu Guo and Vincent Conitzer. 2010.
+\newblock False-name-proofness with bid withdrawal.
+\newblock In \emph{Proceedings of the 9th International Conference on Autonomous Agents and Multiagent Systems (AAMAS)}. IFAAMAS, 1475--1476.
+
+\bibitem[Iwasaki et~al\mbox{.}(2010)]{iwasaki2010worst}
+Atsushi Iwasaki, Vincent Conitzer, Yoshifusa Omori, Yuko Sakurai, Taiki Todo, Mingyu Guo, and Makoto Yokoo. 2010.
+\newblock Worst-case efficiency ratio in false-name-proof combinatorial auction mechanisms.
+\newblock In \emph{Proceedings of the 9th International Conference on Autonomous Agents and Multiagent Systems (AAMAS)}. IFAAMAS, 633--640.
+
+\bibitem[Leonard(1983)]{leonard1983elicitation}
+Herman~B. Leonard. 1983.
+\newblock Elicitation of honest preferences for the assignment of individuals to positions.
+\newblock \emph{Journal of Political Economy} 91, 3 (1983), 461--479.
+
+\bibitem[Leyton-Brown et~al\mbox{.}(2026)]{leytonbrown2026ai}
+Kevin Leyton-Brown, Paul Milgrom, Neil Newman, and Ilya Segal. 2026.
+\newblock Artificial intelligence and market design: Lessons learned from radio spectrum reallocation.
+\newblock In \emph{New Directions in Market Design}, Irene~Y. Lo, Michael Ostrovsky, and Parag~A. Pathak (Eds.). University of Chicago Press.
+
+\bibitem[Shapley(1962)]{shapley1962assignment}
+Lloyd~S. Shapley. 1962.
+\newblock Complements and substitutes in the optimal assignment problem.
+\newblock \emph{Naval Research Logistics Quarterly} 9, 1 (1962), 45--48.
+
+\bibitem[Toma{\v s}ev et~al\mbox{.}(2025)]{tomasev2025virtual}
+Nenad Toma{\v s}ev, Matija Franklin, Joel~Z. Leibo, Julian Jacobs, William~A. Cunningham, Iason Gabriel, and Simon Osindero. 2025.
+\newblock Virtual agent economies.
+\newblock \emph{arXiv preprint arXiv:2509.10147} (2025).
+
+\bibitem[Yang et~al\mbox{.}(2025)]{yang2025agent}
+Yingxuan Yang, Ying Wen, Jun Wang, and Weinan Zhang. 2025.
+\newblock Agent {E}xchange: Shaping the future of {AI} agent economics.
+\newblock \emph{arXiv preprint arXiv:2507.03904} (2025).
+
+\bibitem[Yokoo et~al\mbox{.}(2004)]{yokoo2004effect}
+Makoto Yokoo, Yuko Sakurai, and Shigeo Matsubara. 2004.
+\newblock The effect of false-name bids in combinatorial auctions: new fraud in {I}nternet auctions.
+\newblock \emph{Games and Economic Behavior} 46, 1 (2004), 174--188.
+
+\end{thebibliography}
+
+\end{document}
